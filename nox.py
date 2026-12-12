@@ -22,7 +22,7 @@ def criar_observador():
         nonlocal continuar
         if continuar:
             return
-        print(f"\\n[linha {comando['linha']}] {comando['tipo']}")
+        print(f"\n[linha {comando['linha']}] {comando['tipo']}")
         while True:
             opcao = input("[Enter] próximo | c continuar | v variáveis | q sair > ").strip().lower()
             if opcao == "":
