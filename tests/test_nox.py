@@ -175,6 +175,31 @@ mostrar(total)"""
             with self.assertRaisesRegex(ErroNox, "circular"):
                 executar(codigo, arquivo_atual=principal)
 
+
+    def test_para_em_lista(self):
+        codigo = """variavel valores = [2, 4, 6]
+para item em valores
+    mostrar(item)
+fim"""
+        self.assertEqual(self.rodar(codigo), ["2", "4", "6"])
+
+    def test_interromper_e_continuar(self):
+        codigo = """variavel valores = [1, 2, 3, 4, 5]
+para item em valores
+    se item == 2
+        continuar
+    fim
+    se item == 4
+        interromper
+    fim
+    mostrar(item)
+fim"""
+        self.assertEqual(self.rodar(codigo), ["1", "3"])
+
+    def test_interromper_fora_de_laco(self):
+        with self.assertRaisesRegex(ErroNox, "dentro de um laço"):
+            self.rodar("interromper")
+
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
         with self.assertRaisesRegex(ErroNox, "espera 1 argumento"):
