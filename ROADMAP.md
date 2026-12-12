@@ -27,11 +27,16 @@ Este roteiro organiza a evolução da linguagem por etapas. Cada etapa deve incl
 - [x] Melhorias iniciais de desempenho e limites configuráveis pela API.
 
 ## 1.0.0 — Primeira versão estável
-- [x] Especificação inicial da linguagem documentada (ainda sujeita a mudanças até 1.0).
-- [ ] Suíte de testes abrangente.
-- [ ] Compatibilidade documentada com Python e Android/Pydroid 3.
+- [x] Especificação inicial documentada, ainda sujeita a revisão até a versão estável.
+- [ ] Revisar e ampliar a suíte de testes para cobrir recursos, limites, erros e combinações entre recursos.
+- [ ] Validar instalação, execução de exemplos e testes em Python 3.10 a 3.13.
+- [ ] Validar instalação e execução no Android com Pydroid 3 em dispositivo real.
+- [ ] Documentar claramente os requisitos, limitações e procedimentos de instalação.
 - [x] Guia para iniciantes e exemplos iniciais.
 - [x] Política de versões e compatibilidade documentada.
+- [ ] Congelar a especificação 1.0 e registrar eventuais mudanças incompatíveis.
+- [ ] Gerar e validar os pacotes de distribuição (wheel e sdist).
+- [ ] Publicar changelog final, tag `v1.0.0` e GitHub Release.
 
 ## Nox Mobile e Desktop
 - [ ] Definir interface do editor e console.
@@ -40,4 +45,7 @@ Este roteiro organiza a evolução da linguagem por etapas. Cada etapa deve incl
 - [ ] Empacotar e testar em dispositivos reais.
 
 ## Critério de conclusão
-Nenhum recurso será marcado como pronto apenas por existir no código: precisa ter testes, documentação e um exemplo funcional. A Nox continuará interpretada; compilar para código nativo não é requisito para a versão 1.0.
+
+Nenhum recurso será marcado como pronto apenas por existir no código: precisa ter testes, documentação e um exemplo funcional. A Nox continuará interpretada; compilar para código nativo não é requisito para a versão 1.0.0.
+
+A versão 1.0.0 só deve ser publicada quando todos os itens obrigatórios dessa seção estiverem concluídos e a validação final da CI estiver aprovada.
