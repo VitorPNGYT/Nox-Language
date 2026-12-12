@@ -9,6 +9,7 @@ As mudanças relevantes do projeto são registradas neste arquivo.
 - Terminal interativo com estado persistente e blocos de múltiplas linhas.
 - Dicionários com chaves de texto e funções internas para chaves, valores e consulta de existência.
 - Biblioteca padrão inicial para tipos, conversões, operações numéricas e manipulação de coleções.
+- Laço `para` para listas, textos e dicionários, com `interromper` e `continuar`.
 
 ### Adicionado
 - Importação de módulos Nox por caminhos relativos, com cache por execução e detecção de ciclos.
