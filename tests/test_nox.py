@@ -3,20 +3,19 @@ from nox import ErroNox, executar
 
 
 class TestesNox(unittest.TestCase):
-    def rodar(self, codigo):
+    def rodar(self, codigo, entrada=None):
         import contextlib
         import io
         saida = io.StringIO()
         with contextlib.redirect_stdout(saida):
-            executar(codigo)
+            executar(codigo, entrada=entrada)
         return saida.getvalue().strip().splitlines()
 
     def test_mostrar_texto_e_conta(self):
         self.assertEqual(self.rodar('mostrar("Oi")\nmostrar(2 + 3 * 4)'), ["Oi", "14"])
 
     def test_variavel_e_atribuicao(self):
-        codigo = 'variavel x = 2\nx = x + 5\nmostrar(x)'
-        self.assertEqual(self.rodar(codigo), ["7"])
+        self.assertEqual(self.rodar('variavel x = 2\nx = x + 5\nmostrar(x)'), ["7"])
 
     def test_condicao(self):
         codigo = 'variavel x = 4\nse x > 2\n mostrar("sim")\nsenao\n mostrar("nao")\nfim'
@@ -33,6 +32,56 @@ class TestesNox(unittest.TestCase):
     def test_divisao_por_zero(self):
         with self.assertRaisesRegex(ErroNox, "divisão por zero"):
             self.rodar("mostrar(5 / 0)")
+
+    def test_funcao_com_parametros_e_retorno(self):
+        codigo = """funcao somar(a, b)
+    retornar a + b
+fim
+mostrar(somar(4, 6))"""
+        self.assertEqual(self.rodar(codigo), ["10"])
+
+    def test_funcao_sem_retorno(self):
+        codigo = """funcao saudacao(nome)
+    mostrar("Olá " + nome)
+fim
+saudacao("Nox")"""
+        self.assertEqual(self.rodar(codigo), ["Olá Nox"])
+
+    def test_funcao_com_escopo_local(self):
+        codigo = """variavel valor = 10
+funcao teste()
+    variavel valor = 99
+    mostrar(valor)
+fim
+teste()
+mostrar(valor)"""
+        self.assertEqual(self.rodar(codigo), ["99", "10"])
+
+    def test_lista_e_indice(self):
+        codigo = """variavel numeros = [10, 20, 30]
+mostrar(numeros[1])
+numeros[1] = 42
+mostrar(numeros[1])"""
+        self.assertEqual(self.rodar(codigo), ["20", "42"])
+
+    def test_tamanho_e_adicionar(self):
+        codigo = """variavel itens = [1, 2]
+adicionar(itens, 3)
+mostrar(tamanho(itens))"""
+        self.assertEqual(self.rodar(codigo), ["3"])
+
+    def test_entrada_ler(self):
+        codigo = 'variavel nome = ler("Nome: ")\nmostrar("Olá " + nome)'
+        self.assertEqual(self.rodar(codigo, entrada=lambda mensagem: "Nox"), ["Olá Nox"])
+
+    def test_indice_fora_dos_limites(self):
+        with self.assertRaisesRegex(ErroNox, "índice fora"):
+            self.rodar("variavel lista = [1]\nmostrar(lista[3])")
+
+    def test_quantidade_de_argumentos(self):
+        codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
+        with self.assertRaisesRegex(ErroNox, "espera 1 argumento"):
+            self.rodar(codigo)
 
 
 if __name__ == "__main__":
