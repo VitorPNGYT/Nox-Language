@@ -27,7 +27,7 @@ variavel nome = "Nox"
 mostrar(nome)
 ```
 
-## Recursos da versão 0.2.0
+## Recursos da versão 0.3.0-dev
 
 - Saída com `mostrar(expressao)`
 - Variáveis e atribuição
@@ -35,7 +35,8 @@ mostrar(nome)
 - Operações matemáticas, comparações e lógica
 - Condições `se/senao/fim` e laços `enquanto/fim` e `para/fim`
 - Controle de laço com `interromper` e `continuar`
-- Funções com parâmetros e `retornar`
+- Funções com parâmetros, escopo local e `retornar`
+- Classes, objetos independentes, atributos, construtores `iniciar` e métodos com `self`
 - Listas com leitura, alteração, `adicionar()` e `tamanho()`
 - Dicionários com chaves de texto e funções `chaves()`, `valores()` e `contem()`
 - Biblioteca padrão com `tipo()`, `texto()`, `numero()`, `absoluto()`, `arredondar()`, `minimo()`, `maximo()`, `inserir()` e `remover()`
@@ -48,7 +49,8 @@ mostrar(nome)
 - Verificação de sintaxe com `python nox.py --verificar arquivo.nox`
 - Comentários com `#`
 - Erros com indicação de linha e rastreamento de chamadas de funções
-- Limites de segurança para laços e chamadas de função
+- Limites configuráveis de repetições e chamadas pela API Python
+- Benchmark reprodutível e tokens otimizados com `slots`
 
 ## Exemplo
 
@@ -76,6 +78,7 @@ mostrar(tamanho(valores))
 - `nox.py`: ponto de entrada e compatibilidade da CLI.
 - `noxlang/`: lexer, parser, interpretador, runtime, erros e REPL.
 - `examples/`: programas de exemplo.
+- `benchmarks/`: medições simples de desempenho.
 - `tests/`: testes automatizados.
 - `docs/`: documentação da sintaxe.
 
@@ -93,7 +96,7 @@ python -m unittest discover -s tests -v
 
 ## Limitações atuais
 
-Ainda não há depurador visual, classes/objetos, sistema de pacotes distribuíveis ou IDE própria. O REPL atual é textual e o sistema de módulos é local. A linguagem continua interpretada.
+Ainda não há herança, métodos estáticos, propriedades, exceções capturáveis em Nox, tipagem estática ou IDE própria. O REPL é textual, os módulos são arquivos locais e a linguagem continua interpretada.
 
 ## Licença
 
