@@ -225,6 +225,50 @@ executar()"""
         self.assertIn("dividir", mensagem)
         self.assertIn("executar", mensagem)
 
+
+    def test_condicao_exige_booleano(self):
+        with self.assertRaisesRegex(ErroNox, "condição precisa"):
+            self.rodar("se 1\n mostrar(1)\nfim")
+
+    def test_indice_de_lista_exige_inteiro(self):
+        with self.assertRaisesRegex(ErroNox, "índice precisa ser"):
+            self.rodar("variavel itens = [1]\nmostrar(itens[0.5])")
+
+    def test_retorno_fora_de_funcao(self):
+        with self.assertRaisesRegex(ErroNox, "dentro de uma função"):
+            self.rodar("retornar 10")
+
+    def test_continuar_fora_de_laco(self):
+        with self.assertRaisesRegex(ErroNox, "dentro de um laço"):
+            self.rodar("continuar")
+
+    def test_limite_de_recursao(self):
+        codigo = """funcao repetir()
+    retornar repetir()
+fim
+repetir()"""
+        with self.assertRaisesRegex(ErroNox, "limite de chamadas"):
+            self.rodar(codigo)
+
+    def test_limite_de_enquanto(self):
+        codigo = "enquanto verdadeiro\n variavel temporaria = 1\nfim"
+        with self.assertRaisesRegex(ErroNox, "limite de repetições"):
+            self.rodar(codigo)
+
+    def test_dicionario_rejeita_chave_repetida(self):
+        with self.assertRaisesRegex(ErroNox, "chave duplicada"):
+            self.rodar('variavel dados = {"a": 1, "a": 2}')
+
+    def test_dicionario_exige_chaves_texto(self):
+        with self.assertRaisesRegex(ErroNox, "chaves de dicionário precisam ser textos"):
+            self.rodar("variavel dados = {1: \"um\"}")
+
+    def test_importacao_de_arquivo_inexistente(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            principal = Path(pasta) / "principal.nox"
+            with self.assertRaisesRegex(ErroNox, "não foi possível importar"):
+                executar('importar "ausente.nox"', arquivo_atual=principal)
+
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
         with self.assertRaisesRegex(ErroNox, "espera 1 argumento"):
