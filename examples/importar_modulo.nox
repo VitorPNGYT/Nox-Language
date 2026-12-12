@@ -1,0 +1,2 @@
+importar "matematica.nox"
+mostrar(dobro(8))
