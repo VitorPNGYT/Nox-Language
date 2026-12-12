@@ -251,7 +251,7 @@ repetir()"""
             self.rodar(codigo)
 
     def test_limite_de_enquanto(self):
-        codigo = "enquanto verdadeiro\n variavel temporaria = 1\nfim"
+        codigo = "variavel temporaria = 1\nenquanto verdadeiro\n temporaria = temporaria + 1\nfim"
         with self.assertRaisesRegex(ErroNox, "limite de repetições"):
             self.rodar(codigo)
 
