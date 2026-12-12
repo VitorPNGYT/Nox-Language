@@ -183,3 +183,22 @@ Exemplo:
 variavel preco = numero("19.90")
 mostrar(arredondar(preco * 1.1, 2))
 ```
+
+## Laço `para` e controle de iteração
+
+Use `para` para percorrer listas, textos ou chaves de dicionários. `interromper` encerra o laço atual e `continuar` avança para a próxima iteração.
+
+```nox
+variavel numeros = [1, 2, 3, 4, 5]
+para numero_atual em numeros
+    se numero_atual == 2
+        continuar
+    fim
+    se numero_atual == 5
+        interromper
+    fim
+    mostrar(numero_atual)
+fim
+```
+
+Os laços `para` e `enquanto` compartilham o limite máximo de iterações por laço.
