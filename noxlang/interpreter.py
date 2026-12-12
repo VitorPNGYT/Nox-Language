@@ -2,9 +2,30 @@
 from __future__ import annotations
 from pathlib import Path
 from typing import Callable
+from dataclasses import dataclass
 from .errors import ErroNox, RetornoNox, InterromperNox, ContinuarNox
 from .lexer import analisar_tokens
 from .parser import Analisador
+
+
+@dataclass
+class ClasseNox:
+    nome: str
+    metodos: dict[str, dict]
+
+
+@dataclass
+class InstanciaNox:
+    classe: ClasseNox
+    atributos: dict[str, object]
+
+
+@dataclass
+class MetodoVinculadoNox:
+    instancia: InstanciaNox
+    nome: str
+    definicao: dict
+
 
 class Interpretador:
     def __init__(self, limite_repeticoes: int = 10000,
@@ -13,6 +34,7 @@ class Interpretador:
         self.variaveis: dict[str, object] = {}
         self.globais = self.variaveis
         self.funcoes: dict[str, dict] = {}
+        self.classes: dict[str, ClasseNox] = {}
         self.limite_repeticoes = limite_repeticoes
         self.entrada = entrada if entrada is not None else input
         self.observador = observador
@@ -59,12 +81,27 @@ class Interpretador:
                     raise ErroNox(f"Linha {linha}: chave '{indice}' não encontrada no dicionário.")
                 return lista[indice]
             raise ErroNox(f"Linha {linha}: o acesso por índice exige uma lista ou dicionário.")
+        if tipo == "atributo":
+            alvo = self.avaliar(no["alvo"])
+            if not isinstance(alvo, InstanciaNox):
+                raise ErroNox(f"Linha {linha}: atributos só podem ser acessados em objetos.")
+            nome = no["nome"]
+            if nome in alvo.atributos:
+                return alvo.atributos[nome]
+            if nome in alvo.classe.metodos:
+                return MetodoVinculadoNox(alvo, nome, alvo.classe.metodos[nome])
+            raise ErroNox(f"Linha {linha}: atributo ou método '{nome}' não existe na classe '{alvo.classe.nome}'.")
         if tipo == "chamada":
-            if no["alvo"]["tipo"] != "variavel":
-                raise ErroNox(f"Linha {linha}: chamada inválida.")
-            nome = no["alvo"]["nome"]
             argumentos = [self.avaliar(arg) for arg in no["argumentos"]]
-            return self.chamar(nome, argumentos, linha)
+            if no["alvo"]["tipo"] == "variavel":
+                return self.chamar(no["alvo"]["nome"], argumentos, linha)
+            alvo = self.avaliar(no["alvo"])
+            if isinstance(alvo, MetodoVinculadoNox):
+                return self.executar_funcao(
+                    f"{alvo.instancia.classe.nome}.{alvo.nome}",
+                    alvo.definicao, [alvo.instancia, *argumentos], linha
+                )
+            raise ErroNox(f"Linha {linha}: o valor informado não pode ser chamado.")
         if tipo == "unario":
             valor = self.avaliar(no["valor"])
             if no["operador"] == "nao":
@@ -215,9 +252,21 @@ class Interpretador:
                 return self.entrada(mensagem)
             except (EOFError, OSError) as erro:
                 raise ErroNox(f"Linha {linha}: não foi possível ler a entrada ({erro}).")
+        if nome in self.classes:
+            classe = self.classes[nome]
+            instancia = InstanciaNox(classe, {})
+            iniciar = classe.metodos.get("iniciar")
+            if iniciar is None:
+                if argumentos:
+                    raise ErroNox(f"Linha {linha}: '{nome}' não possui iniciar() e não recebe argumentos.")
+            else:
+                self.executar_funcao(f"{nome}.iniciar", iniciar, [instancia, *argumentos], linha)
+            return instancia
         if nome not in self.funcoes:
             raise ErroNox(f"Linha {linha}: função '{nome}' não foi definida.")
-        funcao = self.funcoes[nome]
+        return self.executar_funcao(nome, self.funcoes[nome], argumentos, linha)
+
+    def executar_funcao(self, nome: str, funcao: dict, argumentos: list, linha: int):
         parametros = funcao["parametros"]
         if len(argumentos) != len(parametros):
             raise ErroNox(f"Linha {linha}: '{nome}' espera {len(parametros)} argumento(s), recebeu {len(argumentos)}.")
@@ -309,11 +358,38 @@ class Interpretador:
                     if not isinstance(indice, str):
                         raise ErroNox(f"Linha {linha}: a chave do dicionário precisa ser um texto.")
                     self.variaveis[nome][indice] = valor
+            elif tipo == "atribuir_atributo":
+                instancia = self.avaliar(comando["alvo"]["alvo"])
+                if not isinstance(instancia, InstanciaNox):
+                    raise ErroNox(f"Linha {linha}: só é possível alterar atributos de objetos.")
+                nome_atributo = comando["alvo"]["nome"]
+                if nome_atributo in instancia.classe.metodos:
+                    raise ErroNox(f"Linha {linha}: '{nome_atributo}' é um método e não pode ser substituído.")
+                instancia.atributos[nome_atributo] = self.avaliar(comando["valor"])
             elif tipo == "funcao":
                 nome = comando["nome"]
                 if nome in self.funcoes or nome in ("mostrar", "ler", "tamanho", "adicionar", "chaves", "valores", "contem", "tipo", "texto", "numero", "absoluto", "arredondar", "minimo", "maximo", "inserir", "remover"):
                     raise ErroNox(f"Linha {linha}: função '{nome}' já existe ou é reservada.")
                 self.funcoes[nome] = comando
+            elif tipo == "classe":
+                nome = comando["nome"]
+                if nome in self.classes or nome in self.funcoes or nome in (
+                    "mostrar", "ler", "tamanho", "adicionar", "chaves", "valores",
+                    "contem", "tipo", "texto", "numero", "absoluto", "arredondar",
+                    "minimo", "maximo", "inserir", "remover"
+                ):
+                    raise ErroNox(f"Linha {linha}: classe '{nome}' já existe ou é reservada.")
+                metodos = {}
+                for declaracao in comando["corpo"]:
+                    if declaracao["tipo"] != "funcao":
+                        raise ErroNox(f"Linha {declaracao['linha']}: uma classe só pode conter métodos declarados com funcao.")
+                    nome_metodo = declaracao["nome"]
+                    if nome_metodo in metodos:
+                        raise ErroNox(f"Linha {declaracao['linha']}: método '{nome_metodo}' já foi declarado.")
+                    if not declaracao["parametros"] or declaracao["parametros"][0] != "self":
+                        raise ErroNox(f"Linha {declaracao['linha']}: o primeiro parâmetro de todo método precisa ser self.")
+                    metodos[nome_metodo] = declaracao
+                self.classes[nome] = ClasseNox(nome, metodos)
             elif tipo == "expressao":
                 self.avaliar(comando["valor"])
             elif tipo == "retornar":
