@@ -1,0 +1,43 @@
+# Roteiro de desenvolvimento da Nox
+
+Este roteiro organiza a evolução da linguagem por etapas. Cada etapa deve incluir implementação, testes automatizados e documentação antes de ser considerada concluída.
+
+## 0.2.0 — Recursos fundamentais
+- [ ] Funções definidas pelo programador, com parâmetros e retorno.
+- [ ] Listas: criação, leitura, alteração e tamanho.
+- [ ] Entrada de dados com `ler()`.
+- [ ] Testes para casos válidos e erros de uso.
+
+## 0.3.0 — Organização de programas
+- [ ] Separar lexer, parser, nós da sintaxe e interpretador em módulos.
+- [ ] Importar arquivos Nox com um sistema de módulos simples.
+- [ ] Definir escopo local e global de variáveis.
+- [ ] Melhorar mensagens de erro e rastreamento de chamadas.
+
+## 0.4.0 — Ferramentas da linguagem
+- [ ] Depurador básico com execução passo a passo.
+- [ ] Modo interativo (REPL).
+- [ ] Verificação de sintaxe sem executar o programa.
+- [ ] Biblioteca padrão inicial.
+
+## 0.5.0 — Recursos avançados
+- [ ] Dicionários/estruturas de chave e valor.
+- [ ] Laços adicionais e controle de fluxo.
+- [ ] Classes e objetos, após estabilizar funções e tipos.
+- [ ] Melhorias de desempenho e limites configuráveis.
+
+## 1.0.0 — Primeira versão estável
+- [ ] Especificação da linguagem documentada.
+- [ ] Suíte de testes abrangente.
+- [ ] Compatibilidade documentada com Python e Android/Pydroid 3.
+- [ ] Exemplos completos e guia para iniciantes.
+- [ ] Política de versões e compatibilidade.
+
+## Nox Mobile e Desktop
+- [ ] Definir interface do editor e console.
+- [ ] Criar aplicativo Android com editor, arquivos e execução.
+- [ ] Criar experiência desktop reutilizando o mesmo núcleo.
+- [ ] Empacotar e testar em dispositivos reais.
+
+## Critério de conclusão
+Nenhum recurso será marcado como pronto apenas por existir no código: precisa ter testes, documentação e um exemplo funcional. A Nox continuará interpretada; compilar para código nativo não é requisito para a versão 1.0.
