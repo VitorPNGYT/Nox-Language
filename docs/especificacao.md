@@ -37,7 +37,8 @@ atributo       = expressao, ".", identificador ;
 metodo         = atributo, "(", [ argumentos ], ")" ;
 mostrar        = "mostrar", "(", expressao, ")" ;
 declaracao     = "variavel", identificador, "=", expressao ;
-atribuicao     = identificador, [ "[", expressao, "]" ], "=", expressao ;
+atribuicao     = identificador, [ "[", expressao, "]" ], "=", expressao
+               | atributo, "=", expressao ;
 funcao         = "funcao", identificador, "(", [ parametros ], ")", { instrucao }, "fim" ;
 parametros     = identificador, { ",", identificador } ;
 retornar       = "retornar", [ expressao ] ;
@@ -51,7 +52,7 @@ continuar      = "continuar" ;
 chamada        = identificador, "(", [ argumentos ], ")" ;
 argumentos     = expressao, { ",", expressao } ;
 expressao      = literal | identificador | lista | dicionario
-               | chamada | acesso | unaria | binaria ;
+               | chamada | acesso | atributo | unaria | binaria ;
 lista          = "[", [ argumentos ], "]" ;
 dicionario     = "{", [ texto, ":", expressao, { ",", texto, ":", expressao } ], "}" ;
 acesso         = expressao, "[", expressao, "]" ;
@@ -83,7 +84,7 @@ Operadores binários são avaliados da esquerda para a direita dentro do mesmo n
 
 ## 6. Classes e objetos
 
-Classes são declaradas no escopo global com `classe Nome ... fim`. O corpo contém apenas métodos declarados com `funcao`. Todo método recebe `self` como primeiro parâmetro. Ao chamar uma classe, uma instância independente é criada e o método opcional `iniciar` recebe os argumentos do construtor. Atributos são armazenados por instância e acessados com ponto. Não há herança, métodos estáticos, propriedades ou controle de acesso nesta versão.
+Classes são declaradas no escopo global com `classe Nome ... fim`. O corpo contém apenas métodos declarados com `funcao`. Todo método recebe `self` como primeiro parâmetro. Ao chamar uma classe, uma instância independente é criada e o método opcional `iniciar` recebe os argumentos do construtor. Atributos são armazenados por instância e acessados com ponto. Instâncias diferentes têm identidade própria, mesmo quando seus atributos são iguais. `tipo(objeto)` devolve `"objeto"`. Não há herança, métodos estáticos, propriedades ou controle de acesso nesta versão.
 
 ## 7. Coleções
 
