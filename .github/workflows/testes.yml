@@ -30,6 +30,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Executar benchmark
         run: python benchmarks/benchmark_nox.py
+      - name: Executar verificação rápida de compatibilidade
+        run: python teste_android.py
       - name: Verificar sintaxe dos exemplos
         run: |
           for arquivo in examples/*.nox; do
