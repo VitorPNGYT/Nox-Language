@@ -47,7 +47,7 @@ mostrar(nome)
 - Importação de módulos com `importar "arquivo.nox"`
 - Verificação de sintaxe com `python nox.py --verificar arquivo.nox`
 - Comentários com `#`
-- Erros com indicação de linha
+- Erros com indicação de linha e rastreamento de chamadas de funções
 - Limites de segurança para laços e chamadas de função
 
 ## Exemplo
