@@ -204,6 +204,13 @@ class Analisador:
                 self.fim_da_linha()
                 return {"tipo": "atribuir_indice", "nome": nome.valor, "indice": indice,
                         "valor": valor, "linha": nome.linha}
+            if self.atual.valor == "(":
+                self.pos -= 1
+                expressao = self.expressao()
+                if expressao["tipo"] != "chamada":
+                    raise ErroNox(f"Linha {nome.linha}: expressão não pode ser usada como instrução.")
+                self.fim_da_linha()
+                return {"tipo": "expressao", "valor": expressao, "linha": nome.linha}
             self.exigir("=", "comando desconhecido. Para atribuir, use nome = valor.")
             valor = self.expressao()
             self.fim_da_linha()
@@ -279,6 +286,7 @@ class Interpretador:
         self.limite_repeticoes = limite_repeticoes
         self.entrada = entrada if entrada is not None else input
         self.profundidade = 0
+        self.nomes_locais: set[str] = set()
         self.limite_chamadas = 100
 
     def avaliar(self, no: dict):
@@ -384,8 +392,10 @@ class Interpretador:
         if self.profundidade >= self.limite_chamadas:
             raise ErroNox(f"Linha {linha}: limite de chamadas de função atingido.")
         anteriores = self.variaveis
+        nomes_anteriores = self.nomes_locais
         locais = dict(zip(parametros, argumentos))
         self.variaveis = {**anteriores, **locais}
+        self.nomes_locais = set(parametros)
         self.profundidade += 1
         try:
             try:
@@ -395,6 +405,7 @@ class Interpretador:
             return None
         finally:
             self.variaveis = anteriores
+            self.nomes_locais = nomes_anteriores
             self.profundidade -= 1
 
     def executar_comandos(self, comandos: list[dict]) -> None:
@@ -405,14 +416,17 @@ class Interpretador:
                 print(self.avaliar(comando["valor"]))
             elif tipo == "declarar":
                 nome = comando["nome"]
-                if nome in self.variaveis:
+                if nome in self.nomes_locais or (self.profundidade == 0 and nome in self.variaveis):
                     raise ErroNox(f"Linha {linha}: variável '{nome}' já foi declarada.")
                 self.variaveis[nome] = self.avaliar(comando["valor"])
+                if self.profundidade > 0:
+                    self.nomes_locais.add(nome)
             elif tipo == "atribuir":
                 nome = comando["nome"]
                 if nome not in self.variaveis:
                     raise ErroNox(f"Linha {linha}: variável '{nome}' não foi definida.")
-                self.variaveis[nome] = self.avaliar(comando["valor"])
+                valor = self.avaliar(comando["valor"])
+                self.variaveis[nome] = valor
             elif tipo == "atribuir_indice":
                 nome = comando["nome"]
                 if nome not in self.variaveis or not isinstance(self.variaveis[nome], list):
@@ -427,7 +441,11 @@ class Interpretador:
                 if nome in self.funcoes or nome in ("mostrar", "ler", "tamanho", "adicionar"):
                     raise ErroNox(f"Linha {linha}: função '{nome}' já existe ou é reservada.")
                 self.funcoes[nome] = comando
+            elif tipo == "expressao":
+                self.avaliar(comando["valor"])
             elif tipo == "retornar":
+                if self.profundidade == 0:
+                    raise ErroNox(f"Linha {linha}: retornar só pode ser usado dentro de uma função.")
                 raise RetornoNox(self.avaliar(comando["valor"]) if comando["valor"] else None)
             elif tipo == "se":
                 condicao = self.booleano(self.avaliar(comando["condicao"]), linha)
