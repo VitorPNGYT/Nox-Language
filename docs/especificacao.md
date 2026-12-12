@@ -1,4 +1,4 @@
-# Especificação da linguagem Nox 0.3.0-dev
+# Especificação da linguagem Nox 0.5.0-dev
 
 Este documento descreve a sintaxe e os comportamentos definidos para a versão de desenvolvimento atual. Mudanças incompatíveis ainda podem ocorrer antes da versão 1.0.0.
 
