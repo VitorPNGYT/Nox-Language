@@ -31,6 +31,10 @@ mostrar(nome)
 - Condições `se/senao/fim` e repetição `enquanto/fim`
 - Funções com parâmetros e `retornar`
 - Listas com leitura, alteração, `adicionar()` e `tamanho()`
+- Dicionários com chaves de texto e funções `chaves()`, `valores()` e `contem()`
+- Importação de módulos com `importar "arquivo.nox"`
+- Verificação de sintaxe com `--verificar`
+- Terminal interativo com `--interativo`
 - Entrada de dados com `ler()`
 - Importação de módulos com `importar "arquivo.nox"`
 - Verificação de sintaxe com `python nox.py --verificar arquivo.nox`
@@ -53,7 +57,8 @@ mostrar(tamanho(valores))
 
 ## Estrutura
 
-- `nox.py`: analisador léxico, analisador sintático e interpretador.
+- `nox.py`: ponto de entrada e compatibilidade da CLI.
+- `noxlang/`: lexer, parser, interpretador, runtime, erros e REPL.
 - `examples/`: programas de exemplo.
 - `tests/`: testes automatizados.
 - `docs/`: documentação da sintaxe.
@@ -72,7 +77,7 @@ python -m unittest discover -s tests -v
 
 ## Limitações atuais
 
-Ainda não há módulos/imports, depurador, REPL, dicionários, classes ou IDE própria. A linguagem continua interpretada.
+Ainda não há depurador visual, classes/objetos, sistema de pacotes distribuíveis ou IDE própria. O REPL atual é textual e o sistema de módulos é local. A linguagem continua interpretada.
 
 ## Licença
 
