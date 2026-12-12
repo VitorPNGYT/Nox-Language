@@ -2,6 +2,14 @@
 
 As mudanças relevantes do projeto são registradas neste arquivo.
 
+## [0.3.0-dev] - Em desenvolvimento
+
+### Adicionado
+- Núcleo dividido em pacote Python instalável `noxlang`.
+- Comando de terminal `nox` e opção `--versao`.
+- Laço `para`, `interromper` e `continuar`.
+- CI instala o pacote e executa exemplos de ponta a ponta.
+
 ## Em desenvolvimento após 0.2.0
 
 ### Adicionado
