@@ -347,6 +347,56 @@ mostrar(jogador.nome)"""
         with self.assertRaises(ValueError):
             executar("mostrar(1)", limite_chamadas=0)
 
+
+    def test_metodo_pode_chamar_outro_metodo(self):
+        codigo = """classe Calculadora
+    funcao iniciar(self, valor)
+        self.valor = valor
+    fim
+    funcao dobrar(self)
+        retornar self.multiplicar(2)
+    fim
+    funcao multiplicar(self, fator)
+        retornar self.valor * fator
+    fim
+fim
+variavel calculadora = Calculadora(12)
+mostrar(calculadora.dobrar())"""
+        self.assertEqual(self.rodar(codigo), ["24"])
+
+    def test_nome_de_classe_e_funcao_nao_pode_colidir(self):
+        codigo = """classe Coisa
+fim
+funcao Coisa()
+    retornar 1
+fim"""
+        with self.assertRaisesRegex(ErroNox, "já existe ou é reservada"):
+            self.rodar(codigo)
+
+    def test_atributo_nao_pode_substituir_metodo(self):
+        codigo = """classe Jogador
+    funcao iniciar(self)
+        self.vida = 10
+    fim
+    funcao curar(self)
+        retornar self.vida
+    fim
+fim
+variavel jogador = Jogador()
+jogador.curar = 99"""
+        with self.assertRaisesRegex(ErroNox, "é um método"):
+            self.rodar(codigo)
+
+    def test_construtor_valida_quantidade_de_argumentos(self):
+        codigo = """classe Jogador
+    funcao iniciar(self, nome)
+        self.nome = nome
+    fim
+fim
+variavel jogador = Jogador()"""
+        with self.assertRaisesRegex(ErroNox, "espera 2 argumento"):
+            self.rodar(codigo)
+
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
         with self.assertRaisesRegex(ErroNox, "espera 1 argumento"):
