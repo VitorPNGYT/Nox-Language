@@ -94,3 +94,34 @@ mostrar("Comentários começam com #")
 ## Limites e erros
 
 O interpretador limita laços a 10.000 ciclos e chamadas de função a 100 níveis. Erros de sintaxe e execução incluem o número da linha sempre que possível.
+
+## Módulos
+
+Use `importar` com o caminho entre aspas para executar outro arquivo Nox. O caminho é relativo ao arquivo que contém a instrução.
+
+Arquivo `matematica.nox`:
+
+```nox
+funcao dobro(numero)
+    retornar numero * 2
+fim
+```
+
+Arquivo `principal.nox`:
+
+```nox
+importar "matematica.nox"
+mostrar(dobro(8))
+```
+
+Cada módulo é carregado uma vez por execução. Importações circulares são detectadas e informadas.
+
+## Verificar sintaxe
+
+Para analisar um arquivo sem executar suas instruções:
+
+```bash
+python nox.py --verificar programa.nox
+```
+
+Se o arquivo estiver sintaticamente correto, o interpretador informa `Sintaxe válida.`.
