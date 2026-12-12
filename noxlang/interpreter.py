@@ -8,19 +8,19 @@ from .lexer import analisar_tokens
 from .parser import Analisador
 
 
-@dataclass
+@dataclass(slots=True)
 class ClasseNox:
     nome: str
     metodos: dict[str, dict]
 
 
-@dataclass
+@dataclass(slots=True)
 class InstanciaNox:
     classe: ClasseNox
     atributos: dict[str, object]
 
 
-@dataclass
+@dataclass(slots=True)
 class MetodoVinculadoNox:
     instancia: InstanciaNox
     nome: str
@@ -374,7 +374,7 @@ class Interpretador:
                 instancia.atributos[nome_atributo] = self.avaliar(comando["valor"])
             elif tipo == "funcao":
                 nome = comando["nome"]
-                if nome in self.funcoes or nome in ("mostrar", "ler", "tamanho", "adicionar", "chaves", "valores", "contem", "tipo", "texto", "numero", "absoluto", "arredondar", "minimo", "maximo", "inserir", "remover"):
+                if nome in self.funcoes or nome in self.classes or nome in ("mostrar", "ler", "tamanho", "adicionar", "chaves", "valores", "contem", "tipo", "texto", "numero", "absoluto", "arredondar", "minimo", "maximo", "inserir", "remover"):
                     raise ErroNox(f"Linha {linha}: função '{nome}' já existe ou é reservada.")
                 self.funcoes[nome] = comando
             elif tipo == "classe":
