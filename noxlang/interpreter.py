@@ -28,9 +28,13 @@ class MetodoVinculadoNox:
 
 
 class Interpretador:
-    def __init__(self, limite_repeticoes: int = 10000,
+    def __init__(self, limite_repeticoes: int = 10000, limite_chamadas: int = 100,
                  entrada: Callable[[str], str] | None = None,
                  observador: Callable[[dict, "Interpretador"], None] | None = None):
+        if not isinstance(limite_repeticoes, int) or isinstance(limite_repeticoes, bool) or limite_repeticoes < 1:
+            raise ValueError("limite_repeticoes precisa ser um inteiro positivo.")
+        if not isinstance(limite_chamadas, int) or isinstance(limite_chamadas, bool) or limite_chamadas < 1:
+            raise ValueError("limite_chamadas precisa ser um inteiro positivo.")
         self.variaveis: dict[str, object] = {}
         self.globais = self.variaveis
         self.funcoes: dict[str, dict] = {}
@@ -40,7 +44,7 @@ class Interpretador:
         self.observador = observador
         self.profundidade = 0
         self.nomes_locais: set[str] = set()
-        self.limite_chamadas = 100
+        self.limite_chamadas = limite_chamadas
         self.nivel_laco = 0
         self.arquivo_atual: Path | None = None
         self.modulos_carregados: set[Path] = set()
