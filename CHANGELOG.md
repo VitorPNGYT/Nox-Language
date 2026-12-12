@@ -9,6 +9,9 @@ As mudanças relevantes do projeto são registradas neste arquivo.
 - Comando de terminal `nox` e opção `--versao`.
 - Depurador interativo com execução passo a passo, inspeção de variáveis e modo contínuo.
 - Rastreamento de chamadas de funções nas mensagens de erro.
+- Especificação inicial em EBNF, guia de primeiros passos e política de versionamento.
+- CI expandido para Python 3.10, 3.11, 3.12 e 3.13.
+- Suíte ampliada para 38 testes automatizados, incluindo limites e casos inválidos.
 - Laço `para`, `interromper` e `continuar`.
 - CI instala o pacote e executa exemplos de ponta a ponta.
 
