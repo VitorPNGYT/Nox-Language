@@ -169,6 +169,8 @@ class Interpretador:
             if isinstance(valor, str): return "texto"
             if isinstance(valor, list): return "lista"
             if isinstance(valor, dict): return "dicionario"
+            if isinstance(valor, InstanciaNox): return "objeto"
+            if isinstance(valor, ClasseNox): return "classe"
             return "desconhecido"
         if nome == "texto":
             if len(argumentos) != 1:
@@ -376,6 +378,8 @@ class Interpretador:
                     raise ErroNox(f"Linha {linha}: função '{nome}' já existe ou é reservada.")
                 self.funcoes[nome] = comando
             elif tipo == "classe":
+                if self.profundidade > 0:
+                    raise ErroNox(f"Linha {linha}: classes só podem ser declaradas no escopo global.")
                 nome = comando["nome"]
                 if nome in self.classes or nome in self.funcoes or nome in (
                     "mostrar", "ler", "tamanho", "adicionar", "chaves", "valores",
