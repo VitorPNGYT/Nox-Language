@@ -1,4 +1,6 @@
 import unittest
+import tempfile
+from pathlib import Path
 from nox import ErroNox, executar
 
 
@@ -77,6 +79,36 @@ mostrar(tamanho(itens))"""
     def test_indice_fora_dos_limites(self):
         with self.assertRaisesRegex(ErroNox, "índice fora"):
             self.rodar("variavel lista = [1]\nmostrar(lista[3])")
+
+
+    def test_importar_modulo_relativo(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = Path(pasta)
+            (raiz / "matematica.nox").write_text(
+                "funcao dobro(n)\\n retornar n * 2\\nfim\\n", encoding="utf-8"
+            )
+            principal = raiz / "principal.nox"
+            codigo = 'importar "matematica.nox"\\nmostrar(dobro(9))'
+            import contextlib
+            import io
+            saida = io.StringIO()
+            with contextlib.redirect_stdout(saida):
+                executar(codigo, arquivo_atual=principal)
+            self.assertEqual(saida.getvalue().strip(), "18")
+
+    def test_importacao_repetida_nao_reexecuta_modulo(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = Path(pasta)
+            modulo = raiz / "dados.nox"
+            modulo.write_text('mostrar("carregado")\\n', encoding="utf-8")
+            principal = raiz / "principal.nox"
+            codigo = 'importar "dados.nox"\\nimportar "dados.nox"'
+            import contextlib
+            import io
+            saida = io.StringIO()
+            with contextlib.redirect_stdout(saida):
+                executar(codigo, arquivo_atual=principal)
+            self.assertEqual(saida.getvalue().strip().splitlines(), ["carregado"])
 
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
