@@ -3,10 +3,10 @@
 Este roteiro organiza a evolução da linguagem por etapas. Cada etapa deve incluir implementação, testes automatizados e documentação antes de ser considerada concluída.
 
 ## 0.2.0 — Recursos fundamentais
-- [ ] Funções definidas pelo programador, com parâmetros e retorno.
-- [ ] Listas: criação, leitura, alteração e tamanho.
-- [ ] Entrada de dados com `ler()`.
-- [ ] Testes para casos válidos e erros de uso.
+- [x] Funções definidas pelo programador, com parâmetros e retorno.
+- [x] Listas: criação, leitura, alteração e tamanho.
+- [x] Entrada de dados com `ler()`.
+- [x] Testes para casos válidos e erros de uso.
 
 ## 0.3.0 — Organização de programas
 - [ ] Separar lexer, parser, nós da sintaxe e interpretador em módulos.
