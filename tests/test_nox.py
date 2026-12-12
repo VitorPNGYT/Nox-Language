@@ -135,6 +135,26 @@ mostrar(contem(dados, "a"))"""
         with self.assertRaisesRegex(ErroNox, "chave 'x' não encontrada"):
             self.rodar('variavel dados = {"a": 1}\nmostrar(dados["x"])')
 
+
+    def test_biblioteca_padrao_conversoes_e_numeros(self):
+        codigo = """mostrar(tipo(12))
+mostrar(texto(verdadeiro))
+mostrar(numero("42"))
+mostrar(absoluto(-8))
+mostrar(arredondar(3.14159, 2))
+mostrar(minimo(8, 3, 5))
+mostrar(maximo(8, 3, 5))"""
+        self.assertEqual(self.rodar(codigo), [
+            "numero_inteiro", "verdadeiro", "42", "8", "3.14", "3", "8"
+        ])
+
+    def test_biblioteca_padrao_listas(self):
+        codigo = """variavel itens = [1, 3]
+inserir(itens, 1, 2)
+mostrar(remover(itens, 0))
+mostrar(itens[0])"""
+        self.assertEqual(self.rodar(codigo), ["1", "2"])
+
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
         with self.assertRaisesRegex(ErroNox, "espera 1 argumento"):
