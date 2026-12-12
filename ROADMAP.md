@@ -15,7 +15,7 @@ Este roteiro organiza a evolução da linguagem por etapas. Cada etapa deve incl
 - [ ] Melhorar mensagens de erro e rastreamento de chamadas.
 
 ## 0.4.0 — Ferramentas da linguagem
-- [ ] Depurador básico com execução passo a passo.
+- [x] Depurador básico com execução passo a passo e inspeção de variáveis.
 - [x] Modo interativo (REPL) textual.
 - [x] Verificação de sintaxe sem executar o programa.
 - [x] Biblioteca padrão inicial (tipos, conversões, números e coleções).
