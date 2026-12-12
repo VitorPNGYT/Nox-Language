@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,11 +8,20 @@ version = "0.5.0.dev0"
 description = "Linguagem de programação interpretada com sintaxe em português."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { file = "LICENSE" }
+license = "MIT"
 authors = [
   { name = "VitorPNGYT" }
 ]
 keywords = ["nox", "linguagem", "interpretador", "portugues"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
+  "Natural Language :: Portuguese (Brazilian)",
+]
 
 [project.scripts]
 nox = "nox:main"
