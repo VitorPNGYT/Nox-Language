@@ -84,6 +84,15 @@ class Analisador:
             self.fim_da_linha()
             return {"tipo": "declarar", "nome": nome.valor, "valor": valor, "linha": token.linha}
 
+        if token.tipo == "IDENT" and token.valor == "classe":
+            self.avancar()
+            nome = self.exigir_identificador("esperado nome da classe.")
+            self.fim_da_linha()
+            corpo = self.programa(("fim",))
+            self.exigir("fim", "esperado 'fim' para encerrar a classe.")
+            self.fim_da_linha()
+            return {"tipo": "classe", "nome": nome.valor, "corpo": corpo, "linha": token.linha}
+
         if token.tipo == "IDENT" and token.valor == "funcao":
             self.avancar()
             nome = self.exigir_identificador("esperado nome da função.")
@@ -163,6 +172,19 @@ class Analisador:
                 self.fim_da_linha()
                 return {"tipo": "atribuir_indice", "nome": nome.valor, "indice": indice,
                         "valor": valor, "linha": nome.linha}
+            if self.atual.valor == ".":
+                self.pos -= 1
+                alvo = self.expressao()
+                if self.aceitar("="):
+                    if alvo["tipo"] != "atributo":
+                        raise ErroNox(f"Linha {nome.linha}: destino de atribuição inválido.")
+                    valor = self.expressao()
+                    self.fim_da_linha()
+                    return {"tipo": "atribuir_atributo", "alvo": alvo, "valor": valor, "linha": nome.linha}
+                if alvo["tipo"] == "chamada":
+                    self.fim_da_linha()
+                    return {"tipo": "expressao", "valor": alvo, "linha": nome.linha}
+                raise ErroNox(f"Linha {nome.linha}: expressão não pode ser usada como instrução.")
             if self.atual.valor == "(":
                 self.pos -= 1
                 expressao = self.expressao()
@@ -230,6 +252,14 @@ class Analisador:
                 self.exigir(")", "esperado ')' depois dos argumentos.")
                 esquerda = {"tipo": "chamada", "alvo": esquerda, "argumentos": argumentos,
                             "linha": token.linha}
+                continue
+            if self.atual.valor == ".":
+                if 7 < minimo:
+                    break
+                self.avancar()
+                atributo = self.exigir_identificador("esperado nome do atributo depois de '.'.")
+                esquerda = {"tipo": "atributo", "alvo": esquerda, "nome": atributo.valor,
+                            "linha": atributo.linha}
                 continue
             if self.atual.valor == "[":
                 if 7 < minimo:
