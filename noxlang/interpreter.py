@@ -179,6 +179,8 @@ class Interpretador:
             if valor is True: return "verdadeiro"
             if valor is False: return "falso"
             if valor is None: return "nulo"
+            if isinstance(valor, InstanciaNox): return f"<objeto {valor.classe.nome}>"
+            if isinstance(valor, ClasseNox): return f"<classe {valor.nome}>"
             return str(valor)
         if nome == "numero":
             if len(argumentos) != 1 or isinstance(argumentos[0], bool):
