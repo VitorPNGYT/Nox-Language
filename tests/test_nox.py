@@ -85,10 +85,10 @@ mostrar(tamanho(itens))"""
         with tempfile.TemporaryDirectory() as pasta:
             raiz = Path(pasta)
             (raiz / "matematica.nox").write_text(
-                "funcao dobro(n)\\n retornar n * 2\\nfim\\n", encoding="utf-8"
+                "funcao dobro(n)\n retornar n * 2\nfim\n", encoding="utf-8"
             )
             principal = raiz / "principal.nox"
-            codigo = 'importar "matematica.nox"\\nmostrar(dobro(9))'
+            codigo = 'importar "matematica.nox"\nmostrar(dobro(9))'
             import contextlib
             import io
             saida = io.StringIO()
@@ -100,9 +100,9 @@ mostrar(tamanho(itens))"""
         with tempfile.TemporaryDirectory() as pasta:
             raiz = Path(pasta)
             modulo = raiz / "dados.nox"
-            modulo.write_text('mostrar("carregado")\\n', encoding="utf-8")
+            modulo.write_text('mostrar("carregado")\n', encoding="utf-8")
             principal = raiz / "principal.nox"
-            codigo = 'importar "dados.nox"\\nimportar "dados.nox"'
+            codigo = 'importar "dados.nox"\nimportar "dados.nox"'
             import contextlib
             import io
             saida = io.StringIO()
