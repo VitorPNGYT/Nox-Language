@@ -5,6 +5,11 @@ As mudanças relevantes do projeto são registradas neste arquivo.
 ## Em desenvolvimento após 0.2.0
 
 ### Adicionado
+- Núcleo reorganizado em módulos: lexer, parser, interpretador, runtime, erros e REPL.
+- Terminal interativo com estado persistente e blocos de múltiplas linhas.
+- Dicionários com chaves de texto e funções internas para chaves, valores e consulta de existência.
+
+### Adicionado
 - Importação de módulos Nox por caminhos relativos, com cache por execução e detecção de ciclos.
 - Verificação sintática sem executar o programa (`--verificar`).
 - Testes para importação de módulos e verificação de sintaxe.
