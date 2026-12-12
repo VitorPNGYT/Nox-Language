@@ -8,19 +8,19 @@ from .lexer import analisar_tokens
 from .parser import Analisador
 
 
-@dataclass(slots=True)
+@dataclass(slots=True, eq=False)
 class ClasseNox:
     nome: str
     metodos: dict[str, dict]
 
 
-@dataclass(slots=True)
+@dataclass(slots=True, eq=False)
 class InstanciaNox:
     classe: ClasseNox
     atributos: dict[str, object]
 
 
-@dataclass(slots=True)
+@dataclass(slots=True, eq=False)
 class MetodoVinculadoNox:
     instancia: InstanciaNox
     nome: str
