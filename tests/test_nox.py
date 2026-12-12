@@ -200,6 +200,15 @@ fim"""
         with self.assertRaisesRegex(ErroNox, "dentro de um laço"):
             self.rodar("interromper")
 
+
+    def test_observador_de_execucao_recebe_instrucoes(self):
+        instrucoes = []
+        executar(
+            'variavel x = 1\nmostrar(x)',
+            observador=lambda comando, interpretador: instrucoes.append(comando["tipo"])
+        )
+        self.assertEqual(instrucoes, ["declarar", "mostrar"])
+
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
         with self.assertRaisesRegex(ErroNox, "espera 1 argumento"):
