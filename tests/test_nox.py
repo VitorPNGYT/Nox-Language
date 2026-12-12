@@ -133,7 +133,7 @@ mostrar(contem(dados, "a"))"""
 
     def test_chave_inexistente(self):
         with self.assertRaisesRegex(ErroNox, "chave 'x' não encontrada"):
-            self.rodar('variavel dados = {"a": 1}\\nmostrar(dados["x"])')
+            self.rodar('variavel dados = {"a": 1}\nmostrar(dados["x"])')
 
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
