@@ -1,31 +1,22 @@
-# Sintaxe da Nox 0.1.0
+# Sintaxe da Nox 0.2.0
 
-## Exibir valores
+A Nox é interpretada e usa palavras-chave em português. Cada instrução termina no fim da linha; blocos terminam com `fim`.
+
+## Saída e variáveis
 
 ```nox
 mostrar("Olá!")
-mostrar(2 + 3)
+variavel nome = "Nox"
+variavel pontos = 10
+pontos = pontos + 5
+mostrar(pontos)
 ```
 
-## Variáveis
+Uma variável precisa ser declarada antes do uso. Não declare duas vezes o mesmo nome no mesmo escopo.
 
-```nox
-variavel nome = "Lia"
-variavel idade = 14
-nome = "Nox"
-mostrar(nome)
-```
+## Tipos e operadores
 
-Uma variável deve ser declarada antes de ser usada. Na versão 0.1.0, não é permitido declarar o mesmo nome duas vezes no mesmo programa.
-
-## Tipos básicos
-
-- Número inteiro: `10`
-- Número decimal: `3.14`
-- Texto: `"Olá"`
-- Booleano: `verdadeiro` ou `falso`
-
-## Operadores
+Tipos básicos: números inteiros e decimais, textos, booleanos (`verdadeiro`, `falso`) e listas.
 
 | Categoria | Operadores |
 |---|---|
@@ -33,39 +24,73 @@ Uma variável deve ser declarada antes de ser usada. Na versão 0.1.0, não é p
 | Comparação | `==` `!=` `<` `>` `<=` `>=` |
 | Lógica | `e` `ou` `nao` |
 
-A precedência segue a ordem usual: multiplicação e divisão antes de soma e subtração; comparações antes de `e`; e `e` antes de `ou`.
-
-## Condições
+## Condições e repetição
 
 ```nox
-se idade >= 18
-    mostrar("Maior de idade")
+se pontos >= 10
+    mostrar("Você conseguiu!")
 senao
-    mostrar("Menor de idade")
+    mostrar("Continue tentando.")
 fim
-```
 
-As condições precisam resultar em `verdadeiro` ou `falso`.
-
-## Repetições
-
-```nox
-variavel contador = 1
-enquanto contador <= 3
+variavel contador = 0
+enquanto contador < 3
     mostrar(contador)
     contador = contador + 1
 fim
 ```
 
-Cada bloco `se` ou `enquanto` deve terminar com `fim`. O interpretador limita cada laço a 10.000 ciclos por segurança.
+Condições precisam resultar em `verdadeiro` ou `falso`. Cada laço tem limite de 10.000 ciclos.
+
+## Funções
+
+Declare funções com `funcao`, informe parâmetros entre parênteses e encerre com `fim`. Use `retornar` para devolver um valor.
+
+```nox
+funcao somar(a, b)
+    retornar a + b
+fim
+
+mostrar(somar(4, 6))
+```
+
+Funções têm escopo local para parâmetros e variáveis declaradas dentro delas. Uma função sem `retornar` devolve `nulo` (representado internamente por None).
+
+## Listas
+
+Listas usam colchetes, separam valores por vírgulas e começam no índice zero.
+
+```nox
+variavel frutas = ["maçã", "uva"]
+mostrar(frutas[0])
+frutas[1] = "pera"
+adicionar(frutas, "banana")
+mostrar(tamanho(frutas))
+```
+
+- `tamanho(lista)`: devolve a quantidade de itens. Também aceita texto.
+- `adicionar(lista, valor)`: acrescenta um item ao final.
+- `lista[indice]`: lê um item.
+- `lista[indice] = valor`: substitui um item existente.
+
+Índices precisam ser inteiros e estar dentro dos limites da lista.
+
+## Entrada de dados
+
+```nox
+variavel nome = ler("Qual é seu nome? ")
+mostrar("Olá, " + nome)
+```
+
+`ler()` aceita zero ou um texto de mensagem e devolve o que foi digitado como texto.
 
 ## Comentários
 
 ```nox
-# Isto é um comentário
-mostrar("Comentários são ignorados")
+# Esta linha é ignorada
+mostrar("Comentários começam com #")
 ```
 
-## Erros
+## Limites e erros
 
-Os erros informam a linha aproximada em que o problema foi encontrado. Exemplos: variável não definida, divisão por zero, condição não booleana e sintaxe inválida.
+O interpretador limita laços a 10.000 ciclos e chamadas de função a 100 níveis. Erros de sintaxe e execução incluem o número da linha sempre que possível.
