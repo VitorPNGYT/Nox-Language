@@ -1,7 +1,7 @@
 import unittest
 import tempfile
 from pathlib import Path
-from nox import ErroNox, executar
+from nox import ErroNox, executar, verificar_sintaxe
 
 
 class TestesNox(unittest.TestCase):
@@ -109,6 +109,12 @@ mostrar(tamanho(itens))"""
             with contextlib.redirect_stdout(saida):
                 executar(codigo, arquivo_atual=principal)
             self.assertEqual(saida.getvalue().strip().splitlines(), ["carregado"])
+
+
+    def test_verificacao_de_sintaxe_nao_executa(self):
+        verificar_sintaxe('mostrar("não deve aparecer")')
+        with self.assertRaises(ErroNox):
+            verificar_sintaxe("mostrar(1 + )")
 
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
