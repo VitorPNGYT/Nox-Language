@@ -63,6 +63,13 @@ mostrar(valores[3])
 mostrar(tamanho(valores))
 ```
 
+## Documentação
+
+- [Primeiros passos](docs/primeiros_passos.md)
+- [Especificação da linguagem](docs/especificacao.md)
+- [Referência de sintaxe](docs/sintaxe.md)
+- [Roteiro de desenvolvimento](ROADMAP.md)
+
 ## Estrutura
 
 - `nox.py`: ponto de entrada e compatibilidade da CLI.
