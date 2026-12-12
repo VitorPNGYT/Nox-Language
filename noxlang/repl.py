@@ -23,7 +23,7 @@ def iniciar_repl() -> None:
         if not buffer and linha.strip() == ":sair":
             break
         if not buffer and linha.strip() == ":ajuda":
-            print("Digite instruções Nox. Blocos funcao/se/enquanto aceitam várias linhas e terminam com 'fim'.")
+            print("Digite instruções Nox. Blocos classe/funcao/se/enquanto/para aceitam várias linhas e terminam com 'fim'.")
             print("Comandos: :ajuda, :sair")
             continue
         buffer.append(linha)
