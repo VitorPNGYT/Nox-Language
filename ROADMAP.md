@@ -9,19 +9,19 @@ Este roteiro organiza a evolução da linguagem por etapas. Cada etapa deve incl
 - [x] Testes para casos válidos e erros de uso.
 
 ## 0.3.0 — Organização de programas
-- [ ] Separar lexer, parser, nós da sintaxe e interpretador em módulos.
-- [ ] Importar arquivos Nox com um sistema de módulos simples.
-- [ ] Definir escopo local e global de variáveis.
+- [x] Separar lexer, parser e interpretador em módulos.
+- [x] Importar arquivos Nox com caminhos relativos, cache e detecção de ciclos.
+- [x] Definir escopo local e global de variáveis.
 - [ ] Melhorar mensagens de erro e rastreamento de chamadas.
 
 ## 0.4.0 — Ferramentas da linguagem
 - [ ] Depurador básico com execução passo a passo.
-- [ ] Modo interativo (REPL).
-- [ ] Verificação de sintaxe sem executar o programa.
-- [ ] Biblioteca padrão inicial.
+- [x] Modo interativo (REPL) textual.
+- [x] Verificação de sintaxe sem executar o programa.
+- [x] Biblioteca padrão inicial (tipos, conversões, números e coleções).
 
 ## 0.5.0 — Recursos avançados
-- [ ] Dicionários/estruturas de chave e valor.
+- [x] Dicionários/estruturas de chave e valor.
 - [ ] Laços adicionais e controle de fluxo.
 - [ ] Classes e objetos, após estabilizar funções e tipos.
 - [ ] Melhorias de desempenho e limites configuráveis.
