@@ -180,6 +180,20 @@ class Analisador:
                         break
             self.exigir("]", "esperado ']' depois dos itens.")
             esquerda = {"tipo": "lista", "itens": itens, "linha": token.linha}
+        elif token.valor == "{":
+            itens = []
+            if self.atual.valor != "}":
+                while True:
+                    chave = self.avancar()
+                    if chave.tipo != "TEXTO":
+                        raise ErroNox(f"Linha {chave.linha}: chaves de dicionário precisam ser textos.")
+                    self.exigir(":", "esperado ':' depois da chave do dicionário.")
+                    valor = self.expressao()
+                    itens.append((chave.valor, valor))
+                    if not self.aceitar(","):
+                        break
+            self.exigir("}", "esperado '}' depois dos itens do dicionário.")
+            esquerda = {"tipo": "dicionario", "itens": itens, "linha": token.linha}
         elif token.tipo == "IDENT":
             esquerda = {"tipo": "variavel", "nome": token.valor, "linha": token.linha}
         else:
