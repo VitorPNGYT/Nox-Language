@@ -1,6 +1,6 @@
 # Primeiros passos com Nox
 
-Este guia acompanha a versão de desenvolvimento 0.3.0-dev.
+Este guia acompanha a versão de desenvolvimento 0.5.0-dev.
 
 ## 1. Instalar
 
