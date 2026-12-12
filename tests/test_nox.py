@@ -116,6 +116,25 @@ mostrar(tamanho(itens))"""
         with self.assertRaises(ErroNox):
             verificar_sintaxe("mostrar(1 + )")
 
+
+    def test_dicionario_criar_ler_e_alterar(self):
+        codigo = """variavel pessoa = {"nome": "Nox", "nivel": 1}
+mostrar(pessoa["nome"])
+pessoa["nivel"] = 2
+mostrar(pessoa["nivel"])
+mostrar(tamanho(pessoa))"""
+        self.assertEqual(self.rodar(codigo), ["Nox", "2", "2"])
+
+    def test_funcoes_internas_de_dicionario(self):
+        codigo = """variavel dados = {"a": 10, "b": 20}
+mostrar(tamanho(chaves(dados)))
+mostrar(contem(dados, "a"))"""
+        self.assertEqual(self.rodar(codigo), ["2", "True"])
+
+    def test_chave_inexistente(self):
+        with self.assertRaisesRegex(ErroNox, "chave 'x' não encontrada"):
+            self.rodar('variavel dados = {"a": 1}\\nmostrar(dados["x"])')
+
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
         with self.assertRaisesRegex(ErroNox, "espera 1 argumento"):
