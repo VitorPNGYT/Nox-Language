@@ -114,6 +114,74 @@ class Interpretador:
             if len(argumentos) != 1 or not isinstance(argumentos[0], (list, dict, str)):
                 raise ErroNox(f"Linha {linha}: tamanho() recebe uma lista, dicionário ou texto.")
             return len(argumentos[0])
+        if nome == "tipo":
+            if len(argumentos) != 1:
+                raise ErroNox(f"Linha {linha}: tipo() recebe um argumento.")
+            valor = argumentos[0]
+            if valor is None: return "nulo"
+            if isinstance(valor, bool): return "booleano"
+            if isinstance(valor, int): return "numero_inteiro"
+            if isinstance(valor, float): return "numero_decimal"
+            if isinstance(valor, str): return "texto"
+            if isinstance(valor, list): return "lista"
+            if isinstance(valor, dict): return "dicionario"
+            return "desconhecido"
+        if nome == "texto":
+            if len(argumentos) != 1:
+                raise ErroNox(f"Linha {linha}: texto() recebe um argumento.")
+            valor = argumentos[0]
+            if valor is True: return "verdadeiro"
+            if valor is False: return "falso"
+            if valor is None: return "nulo"
+            return str(valor)
+        if nome == "numero":
+            if len(argumentos) != 1 or isinstance(argumentos[0], bool):
+                raise ErroNox(f"Linha {linha}: numero() recebe um número ou texto numérico.")
+            valor = argumentos[0]
+            if isinstance(valor, (int, float)): return valor
+            if isinstance(valor, str):
+                try:
+                    return float(valor) if any(ch in valor.lower() for ch in (".", "e")) else int(valor)
+                except ValueError:
+                    raise ErroNox(f"Linha {linha}: não foi possível converter '{valor}' em número.")
+            raise ErroNox(f"Linha {linha}: tipo incompatível para numero().")
+        if nome == "absoluto":
+            if len(argumentos) != 1 or not isinstance(argumentos[0], (int, float)) or isinstance(argumentos[0], bool):
+                raise ErroNox(f"Linha {linha}: absoluto() recebe um número.")
+            return abs(argumentos[0])
+        if nome == "arredondar":
+            if len(argumentos) not in (1, 2) or not isinstance(argumentos[0], (int, float)) or isinstance(argumentos[0], bool):
+                raise ErroNox(f"Linha {linha}: arredondar() recebe um número e casas decimais opcionais.")
+            casas = argumentos[1] if len(argumentos) == 2 else 0
+            if not isinstance(casas, int) or isinstance(casas, bool):
+                raise ErroNox(f"Linha {linha}: casas decimais precisa ser um inteiro.")
+            return round(argumentos[0], casas)
+        if nome in ("minimo", "maximo"):
+            if len(argumentos) < 2 or any(not isinstance(v, (int, float)) or isinstance(v, bool) for v in argumentos):
+                raise ErroNox(f"Linha {linha}: {nome}() recebe pelo menos dois números.")
+            return min(argumentos) if nome == "minimo" else max(argumentos)
+        if nome == "inserir":
+            if len(argumentos) != 3 or not isinstance(argumentos[0], list):
+                raise ErroNox(f"Linha {linha}: inserir() recebe lista, índice e valor.")
+            indice = self.indice(argumentos[1], linha)
+            if indice < -len(argumentos[0]) or indice > len(argumentos[0]):
+                raise ErroNox(f"Linha {linha}: índice fora dos limites para inserir().")
+            argumentos[0].insert(indice, argumentos[2])
+            return None
+        if nome == "remover":
+            if len(argumentos) != 2:
+                raise ErroNox(f"Linha {linha}: remover() recebe uma lista e índice ou dicionário e chave.")
+            recipiente, chave = argumentos
+            try:
+                if isinstance(recipiente, list):
+                    return recipiente.pop(self.indice(chave, linha))
+                if isinstance(recipiente, dict) and isinstance(chave, str):
+                    if chave not in recipiente:
+                        raise ErroNox(f"Linha {linha}: chave '{chave}' não encontrada.")
+                    return recipiente.pop(chave)
+            except IndexError:
+                raise ErroNox(f"Linha {linha}: índice fora dos limites da lista.")
+            raise ErroNox(f"Linha {linha}: combinação inválida para remover().")
         if nome == "chaves":
             if len(argumentos) != 1 or not isinstance(argumentos[0], dict):
                 raise ErroNox(f"Linha {linha}: chaves() recebe um dicionário.")
@@ -232,7 +300,7 @@ class Interpretador:
                     self.variaveis[nome][indice] = valor
             elif tipo == "funcao":
                 nome = comando["nome"]
-                if nome in self.funcoes or nome in ("mostrar", "ler", "tamanho", "adicionar", "chaves", "valores", "contem"):
+                if nome in self.funcoes or nome in ("mostrar", "ler", "tamanho", "adicionar", "chaves", "valores", "contem", "tipo", "texto", "numero", "absoluto", "arredondar", "minimo", "maximo", "inserir", "remover"):
                     raise ErroNox(f"Linha {linha}: função '{nome}' já existe ou é reservada.")
                 self.funcoes[nome] = comando
             elif tipo == "expressao":
