@@ -410,6 +410,27 @@ mostrar(primeira == segunda)
 mostrar(texto(primeira))"""
         self.assertEqual(self.rodar(codigo), ["False", "<objeto Caixa>"])
 
+
+    def test_repl_aceita_definicao_de_classe_em_multiplas_linhas(self):
+        from unittest.mock import patch
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from noxlang.repl import iniciar_repl
+        comandos = [
+            "classe Pessoa",
+            "funcao iniciar(self, nome)",
+            "self.nome = nome",
+            "fim",
+            "fim",
+            'variavel pessoa = Pessoa("Nox")',
+            "mostrar(pessoa.nome)",
+            ":sair",
+        ]
+        saida = StringIO()
+        with patch("builtins.input", side_effect=comandos), redirect_stdout(saida):
+            iniciar_repl()
+        self.assertIn("Nox", saida.getvalue())
+
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
         with self.assertRaisesRegex(ErroNox, "espera 1 argumento"):
