@@ -1,0 +1,28 @@
+# Exemplo de classes, objetos, atributos e métodos na Nox.
+
+classe Personagem
+    funcao iniciar(self, nome, energia)
+        self.nome = nome
+        self.energia = energia
+    fim
+
+    funcao receber_dano(self, quantidade)
+        self.energia = self.energia - quantidade
+        se self.energia < 0
+            self.energia = 0
+        fim
+        retornar self.energia
+    fim
+
+    funcao esta_ativo(self)
+        retornar self.energia > 0
+    fim
+fim
+
+variavel sonic = Personagem("Sonic", 100)
+variavel tails = Personagem("Tails", 80)
+
+mostrar(sonic.nome)
+mostrar(sonic.receber_dano(35))
+mostrar(sonic.esta_ativo())
+mostrar(tails.energia)
