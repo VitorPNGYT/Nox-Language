@@ -2,7 +2,7 @@
 
 As mudanças relevantes do projeto são registradas neste arquivo.
 
-## [0.3.0-dev] - Em desenvolvimento
+## [0.5.0-dev] - Em desenvolvimento
 
 ### Adicionado
 - Núcleo dividido em pacote Python instalável `noxlang`.
