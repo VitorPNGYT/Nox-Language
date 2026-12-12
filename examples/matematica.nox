@@ -1,0 +1,3 @@
+funcao dobro(numero)
+    retornar numero * 2
+fim
