@@ -32,6 +32,8 @@ mostrar(nome)
 - Funções com parâmetros e `retornar`
 - Listas com leitura, alteração, `adicionar()` e `tamanho()`
 - Entrada de dados com `ler()`
+- Importação de módulos com `importar "arquivo.nox"`
+- Verificação de sintaxe com `python nox.py --verificar arquivo.nox`
 - Comentários com `#`
 - Erros com indicação de linha
 - Limites de segurança para laços e chamadas de função
@@ -55,6 +57,12 @@ mostrar(tamanho(valores))
 - `examples/`: programas de exemplo.
 - `tests/`: testes automatizados.
 - `docs/`: documentação da sintaxe.
+
+## Verificar sintaxe sem executar
+
+```bash
+python nox.py --verificar examples/ola_mundo.nox
+```
 
 ## Executar testes
 
