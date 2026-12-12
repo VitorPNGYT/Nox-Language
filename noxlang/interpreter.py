@@ -1,0 +1,219 @@
+"""Motor de execução da linguagem Nox."""
+from __future__ import annotations
+from pathlib import Path
+from typing import Callable
+from .errors import ErroNox, RetornoNox
+from .lexer import analisar_tokens
+from .parser import Analisador
+
+class Interpretador:
+    def __init__(self, limite_repeticoes: int = 10000,
+                 entrada: Callable[[str], str] | None = None):
+        self.variaveis: dict[str, object] = {}
+        self.globais = self.variaveis
+        self.funcoes: dict[str, dict] = {}
+        self.limite_repeticoes = limite_repeticoes
+        self.entrada = entrada if entrada is not None else input
+        self.profundidade = 0
+        self.nomes_locais: set[str] = set()
+        self.limite_chamadas = 100
+        self.arquivo_atual: Path | None = None
+        self.modulos_carregados: set[Path] = set()
+        self.modulos_carregando: set[Path] = set()
+
+    def avaliar(self, no: dict):
+        tipo = no["tipo"]
+        linha = no["linha"]
+        if tipo == "literal":
+            return no["valor"]
+        if tipo == "lista":
+            return [self.avaliar(item) for item in no["itens"]]
+        if tipo == "variavel":
+            nome = no["nome"]
+            if nome not in self.variaveis:
+                raise ErroNox(f"Linha {linha}: variável '{nome}' não foi definida.")
+            return self.variaveis[nome]
+        if tipo == "indice":
+            lista = self.avaliar(no["lista"])
+            indice = self.indice(self.avaliar(no["indice"]), linha)
+            if not isinstance(lista, list):
+                raise ErroNox(f"Linha {linha}: o acesso por índice exige uma lista.")
+            try:
+                return lista[indice]
+            except IndexError:
+                raise ErroNox(f"Linha {linha}: índice fora dos limites da lista.")
+        if tipo == "chamada":
+            if no["alvo"]["tipo"] != "variavel":
+                raise ErroNox(f"Linha {linha}: chamada inválida.")
+            nome = no["alvo"]["nome"]
+            argumentos = [self.avaliar(arg) for arg in no["argumentos"]]
+            return self.chamar(nome, argumentos, linha)
+        if tipo == "unario":
+            valor = self.avaliar(no["valor"])
+            if no["operador"] == "nao":
+                return not self.booleano(valor, linha)
+            if not isinstance(valor, (int, float)) or isinstance(valor, bool):
+                raise ErroNox(f"Linha {linha}: sinal exige um número.")
+            return -valor if no["operador"] == "-" else valor
+        if tipo == "binario":
+            a = self.avaliar(no["esquerda"])
+            op = no["operador"]
+            if op == "e":
+                return self.booleano(a, linha) and self.booleano(self.avaliar(no["direita"]), linha)
+            if op == "ou":
+                return self.booleano(a, linha) or self.booleano(self.avaliar(no["direita"]), linha)
+            b = self.avaliar(no["direita"])
+            try:
+                if op == "+": return a + b
+                if op == "-": return a - b
+                if op == "*": return a * b
+                if op == "/":
+                    if b == 0: raise ErroNox(f"Linha {linha}: divisão por zero.")
+                    return a / b
+                if op == "%":
+                    if b == 0: raise ErroNox(f"Linha {linha}: divisão por zero.")
+                    return a % b
+                if op == "==": return a == b
+                if op == "!=": return a != b
+                if op == "<": return a < b
+                if op == ">": return a > b
+                if op == "<=": return a <= b
+                if op == ">=": return a >= b
+            except TypeError:
+                raise ErroNox(f"Linha {linha}: tipos incompatíveis na operação.")
+        raise ErroNox("Erro interno ao avaliar expressão.")
+
+    @staticmethod
+    def indice(valor, linha: int) -> int:
+        if not isinstance(valor, int) or isinstance(valor, bool):
+            raise ErroNox(f"Linha {linha}: o índice precisa ser um número inteiro.")
+        return valor
+
+    @staticmethod
+    def booleano(valor, linha: int) -> bool:
+        if not isinstance(valor, bool):
+            raise ErroNox(f"Linha {linha}: a condição precisa ser verdadeiro ou falso.")
+        return valor
+
+    def chamar(self, nome: str, argumentos: list, linha: int):
+        if nome == "tamanho":
+            if len(argumentos) != 1 or not isinstance(argumentos[0], (list, str)):
+                raise ErroNox(f"Linha {linha}: tamanho() recebe uma lista ou texto.")
+            return len(argumentos[0])
+        if nome == "adicionar":
+            if len(argumentos) != 2 or not isinstance(argumentos[0], list):
+                raise ErroNox(f"Linha {linha}: adicionar() recebe uma lista e um valor.")
+            argumentos[0].append(argumentos[1])
+            return None
+        if nome == "ler":
+            if len(argumentos) > 1:
+                raise ErroNox(f"Linha {linha}: ler() recebe zero ou um argumento.")
+            mensagem = argumentos[0] if argumentos else ""
+            if not isinstance(mensagem, str):
+                raise ErroNox(f"Linha {linha}: a mensagem de ler() precisa ser um texto.")
+            try:
+                return self.entrada(mensagem)
+            except (EOFError, OSError) as erro:
+                raise ErroNox(f"Linha {linha}: não foi possível ler a entrada ({erro}).")
+        if nome not in self.funcoes:
+            raise ErroNox(f"Linha {linha}: função '{nome}' não foi definida.")
+        funcao = self.funcoes[nome]
+        parametros = funcao["parametros"]
+        if len(argumentos) != len(parametros):
+            raise ErroNox(f"Linha {linha}: '{nome}' espera {len(parametros)} argumento(s), recebeu {len(argumentos)}.")
+        if self.profundidade >= self.limite_chamadas:
+            raise ErroNox(f"Linha {linha}: limite de chamadas de função atingido.")
+        anteriores = self.variaveis
+        nomes_anteriores = self.nomes_locais
+        locais = dict(zip(parametros, argumentos))
+        self.variaveis = {**anteriores, **locais}
+        self.nomes_locais = set(parametros)
+        self.profundidade += 1
+        try:
+            try:
+                self.executar_comandos(funcao["corpo"])
+            except RetornoNox as retorno:
+                return retorno.args[0] if retorno.args else None
+            return None
+        finally:
+            self.variaveis = anteriores
+            self.nomes_locais = nomes_anteriores
+            self.profundidade -= 1
+
+    def executar_comandos(self, comandos: list[dict]) -> None:
+        for comando in comandos:
+            tipo = comando["tipo"]
+            linha = comando["linha"]
+            if tipo == "importar":
+                if self.arquivo_atual is None:
+                    raise ErroNox(f"Linha {linha}: importar só funciona ao executar um arquivo Nox.")
+                caminho = (self.arquivo_atual.parent / comando["caminho"]).resolve()
+                if caminho in self.modulos_carregados:
+                    continue
+                if caminho in self.modulos_carregando:
+                    raise ErroNox(f"Linha {linha}: dependência circular detectada ao importar '{comando['caminho']}'.")
+                if caminho.suffix != ".nox":
+                    raise ErroNox(f"Linha {linha}: módulos Nox devem usar a extensão .nox.")
+                try:
+                    codigo_modulo = caminho.read_text(encoding="utf-8")
+                except OSError as erro:
+                    raise ErroNox(f"Linha {linha}: não foi possível importar '{comando['caminho']}': {erro}.")
+                self.modulos_carregando.add(caminho)
+                arquivo_anterior = self.arquivo_atual
+                self.arquivo_atual = caminho
+                try:
+                    comandos_modulo = Analisador(analisar_tokens(codigo_modulo)).programa()
+                    self.executar_comandos(comandos_modulo)
+                    self.modulos_carregados.add(caminho)
+                finally:
+                    self.arquivo_atual = arquivo_anterior
+                    self.modulos_carregando.remove(caminho)
+            elif tipo == "mostrar":
+                print(self.avaliar(comando["valor"]))
+            elif tipo == "declarar":
+                nome = comando["nome"]
+                if nome in self.nomes_locais or (self.profundidade == 0 and nome in self.variaveis):
+                    raise ErroNox(f"Linha {linha}: variável '{nome}' já foi declarada.")
+                self.variaveis[nome] = self.avaliar(comando["valor"])
+                if self.profundidade > 0:
+                    self.nomes_locais.add(nome)
+            elif tipo == "atribuir":
+                nome = comando["nome"]
+                if nome not in self.variaveis:
+                    raise ErroNox(f"Linha {linha}: variável '{nome}' não foi definida.")
+                valor = self.avaliar(comando["valor"])
+                if self.profundidade > 0 and nome not in self.nomes_locais:
+                    self.globais[nome] = valor
+                self.variaveis[nome] = valor
+            elif tipo == "atribuir_indice":
+                nome = comando["nome"]
+                if nome not in self.variaveis or not isinstance(self.variaveis[nome], list):
+                    raise ErroNox(f"Linha {linha}: '{nome}' não é uma lista definida.")
+                indice = self.indice(self.avaliar(comando["indice"]), linha)
+                try:
+                    self.variaveis[nome][indice] = self.avaliar(comando["valor"])
+                except IndexError:
+                    raise ErroNox(f"Linha {linha}: índice fora dos limites da lista.")
+            elif tipo == "funcao":
+                nome = comando["nome"]
+                if nome in self.funcoes or nome in ("mostrar", "ler", "tamanho", "adicionar"):
+                    raise ErroNox(f"Linha {linha}: função '{nome}' já existe ou é reservada.")
+                self.funcoes[nome] = comando
+            elif tipo == "expressao":
+                self.avaliar(comando["valor"])
+            elif tipo == "retornar":
+                if self.profundidade == 0:
+                    raise ErroNox(f"Linha {linha}: retornar só pode ser usado dentro de uma função.")
+                raise RetornoNox(self.avaliar(comando["valor"]) if comando["valor"] else None)
+            elif tipo == "se":
+                condicao = self.booleano(self.avaliar(comando["condicao"]), linha)
+                self.executar_comandos(comando["entao"] if condicao else comando["senao"])
+            elif tipo == "enquanto":
+                ciclos = 0
+                while self.booleano(self.avaliar(comando["condicao"]), linha):
+                    ciclos += 1
+                    if ciclos > self.limite_repeticoes:
+                        raise ErroNox(f"Linha {linha}: limite de repetições atingido.")
+                    self.executar_comandos(comando["corpo"])
+
+
