@@ -1,8 +1,8 @@
 # Nox Language
 
-**Nox** é uma linguagem de programação interpretada, com sintaxe em português e um interpretador escrito em Python.
+**Nox** é uma linguagem de programação interpretada, com sintaxe em português e interpretador escrito em Python.
 
-> Estado: versão inicial de desenvolvimento **0.1.0**.
+> Estado: versão de desenvolvimento **0.2.0**.
 
 ## Executar
 
@@ -12,46 +12,41 @@ Requer Python 3.10 ou superior. Não há dependências externas.
 python nox.py examples/ola_mundo.nox
 ```
 
-No Android, o interpretador também pode ser executado pelo Pydroid 3, informando o caminho do arquivo `.nox` nos argumentos ou chamando `executar()` em um pequeno script Python.
+No Android, execute pelo Pydroid 3. A IDE Android própria está no planejamento e ainda não faz parte desta versão.
 
 ## Primeiro programa
 
 ```nox
 mostrar("Olá, mundo!")
-
 variavel nome = "Nox"
 mostrar(nome)
 ```
 
-## Recursos da versão 0.1.0
+## Recursos da versão 0.2.0
 
 - Saída com `mostrar(expressao)`
-- Variáveis com `variavel nome = valor`
-- Reatribuição com `nome = valor`
-- Números inteiros e decimais, textos e booleanos
-- Operações matemáticas: `+`, `-`, `*`, `/`, `%`
-- Comparações: `==`, `!=`, `<`, `>`, `<=`, `>=`
-- Lógica: `e`, `ou`, `nao`
-- Condições: `se`, `senao`, `fim`
-- Repetição: `enquanto`, `fim`
-- Comentários iniciados por `#`
-- Mensagens de erro com número da linha
+- Variáveis e atribuição
+- Números, textos, booleanos e listas
+- Operações matemáticas, comparações e lógica
+- Condições `se/senao/fim` e repetição `enquanto/fim`
+- Funções com parâmetros e `retornar`
+- Listas com leitura, alteração, `adicionar()` e `tamanho()`
+- Entrada de dados com `ler()`
+- Comentários com `#`
+- Erros com indicação de linha
+- Limites de segurança para laços e chamadas de função
 
 ## Exemplo
 
 ```nox
-variavel pontos = 3
-
-enquanto pontos > 0
-    mostrar(pontos)
-    pontos = pontos - 1
+funcao dobro(numero)
+    retornar numero * 2
 fim
 
-se pontos == 0
-    mostrar("Fim!")
-senao
-    mostrar("Ainda há pontos.")
-fim
+variavel valores = [2, 4, 6]
+adicionar(valores, dobro(5))
+mostrar(valores[3])
+mostrar(tamanho(valores))
 ```
 
 ## Estrutura
@@ -61,10 +56,16 @@ fim
 - `tests/`: testes automatizados.
 - `docs/`: documentação da sintaxe.
 
+## Executar testes
+
+```bash
+python -m unittest discover -s tests -v
+```
+
 ## Limitações atuais
 
-Esta é uma versão inicial para aprendizado e experimentação. Ainda não possui funções definidas pelo usuário, listas, módulos, classes, depurador ou compilador. O interpretador aplica um limite de repetições para evitar loops acidentais intermináveis.
+Ainda não há módulos/imports, depurador, REPL, dicionários, classes ou IDE própria. A linguagem continua interpretada.
 
 ## Licença
 
-MIT. Consulte o arquivo `LICENSE`.
+MIT. Consulte `LICENSE`.
