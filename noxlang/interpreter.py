@@ -8,12 +8,14 @@ from .parser import Analisador
 
 class Interpretador:
     def __init__(self, limite_repeticoes: int = 10000,
-                 entrada: Callable[[str], str] | None = None):
+                 entrada: Callable[[str], str] | None = None,
+                 observador: Callable[[dict, "Interpretador"], None] | None = None):
         self.variaveis: dict[str, object] = {}
         self.globais = self.variaveis
         self.funcoes: dict[str, dict] = {}
         self.limite_repeticoes = limite_repeticoes
         self.entrada = entrada if entrada is not None else input
+        self.observador = observador
         self.profundidade = 0
         self.nomes_locais: set[str] = set()
         self.limite_chamadas = 100
@@ -243,6 +245,8 @@ class Interpretador:
 
     def executar_comandos(self, comandos: list[dict]) -> None:
         for comando in comandos:
+            if self.observador is not None:
+                self.observador(comando, self)
             tipo = comando["tipo"]
             linha = comando["linha"]
             if tipo == "importar":
