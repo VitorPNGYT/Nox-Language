@@ -248,10 +248,10 @@ sonic.vida = 50
 mostrar(sonic.vida)
 ```
 
-- Cada chamada de classe cria uma instância independente.
+- Cada chamada de classe cria uma instância independente. Duas instâncias diferentes não são iguais apenas por terem os mesmos atributos.
 - Atributos são criados por atribuição, como `self.nome = nome`.
 - Métodos são chamados com ponto, como `sonic.receber_dano(10)`.
-- `tipo(objeto)` devolve `"objeto"`.
+- `tipo(objeto)` devolve `"objeto"` e `texto(objeto)` devolve uma representação como `"<objeto Jogador>"`.
 - O método `iniciar` pode ser omitido se o objeto não precisar de inicialização.
 - Classes só podem ser declaradas no escopo global.
 - Todo método precisa declarar `self` como primeiro parâmetro.
