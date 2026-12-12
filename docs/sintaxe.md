@@ -219,3 +219,7 @@ Antes de cada instrução, o depurador mostra a linha e o tipo de comando. Contr
 - `q`: encerrar a depuração.
 
 O depurador acompanha instruções, não cada operação interna de uma expressão.
+
+## Rastreamento de chamadas
+
+Quando um erro acontece dentro de uma função, a mensagem inclui o caminho das chamadas que levaram ao erro, com o nome das funções e as linhas de chamada. Isso ajuda a localizar a origem de falhas em programas com várias funções.
