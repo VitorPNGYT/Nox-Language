@@ -2,6 +2,7 @@
 from __future__ import annotations
 import sys
 from pathlib import Path
+from noxlang import __version__
 from noxlang.errors import ErroNox, RetornoNox
 from noxlang.lexer import Token, analisar_tokens
 from noxlang.parser import Analisador
@@ -10,6 +11,9 @@ from noxlang.runtime import executar, verificar_sintaxe
 from noxlang.repl import iniciar_repl
 
 def main() -> int:
+    if len(sys.argv) == 2 and sys.argv[1] == "--versao":
+        print(f"Nox {__version__}")
+        return 0
     if len(sys.argv) == 2 and sys.argv[1] == "--interativo":
         iniciar_repl()
         return 0
