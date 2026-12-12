@@ -125,3 +125,38 @@ python nox.py --verificar programa.nox
 ```
 
 Se o arquivo estiver sintaticamente correto, o interpretador informa `Sintaxe válida.`.
+
+## Dicionários
+
+Dicionários armazenam valores associados a chaves de texto.
+
+```nox
+variavel jogador = {"nome": "Sonic", "vidas": 3}
+mostrar(jogador["nome"])
+jogador["vidas"] = 5
+mostrar(tamanho(jogador))
+mostrar(chaves(jogador))
+mostrar(valores(jogador))
+mostrar(contem(jogador, "nome"))
+```
+
+- `tamanho(dicionario)`: quantidade de pares.
+- `chaves(dicionario)`: lista de chaves.
+- `valores(dicionario)`: lista de valores.
+- `contem(dicionario, chave)`: verifica se a chave existe.
+
+Chaves precisam ser textos e não podem se repetir na declaração literal.
+
+## Terminal interativo
+
+Inicie uma sessão persistente com:
+
+```bash
+python nox.py --interativo
+```
+
+Digite instruções no prompt `nox>`. Blocos com `funcao`, `se` e `enquanto` podem ocupar várias linhas e terminam em `fim`. Use `:ajuda` e `:sair` para consultar comandos e encerrar.
+
+## Organização interna
+
+O núcleo agora está dividido no pacote `noxlang`: lexer, parser, interpretador, erros, runtime e REPL. O arquivo `nox.py` permanece como ponto de entrada compatível.
