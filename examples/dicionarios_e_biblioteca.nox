@@ -1,0 +1,9 @@
+variavel jogador = {"nome": "Sonic", "vidas": 3}
+mostrar(jogador["nome"])
+jogador["vidas"] = 5
+mostrar(tamanho(jogador))
+mostrar(chaves(jogador))
+mostrar(contem(jogador, "nome"))
+
+variavel preco = numero("19.90")
+mostrar(arredondar(preco * 1.1, 2))
