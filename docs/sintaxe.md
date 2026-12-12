@@ -160,3 +160,26 @@ Digite instruções no prompt `nox>`. Blocos com `funcao`, `se` e `enquanto` pod
 ## Organização interna
 
 O núcleo agora está dividido no pacote `noxlang`: lexer, parser, interpretador, erros, runtime e REPL. O arquivo `nox.py` permanece como ponto de entrada compatível.
+
+## Biblioteca padrão
+
+A Nox inclui funções internas para trabalhar com tipos, números e coleções:
+
+| Função | Uso |
+|---|---|
+| `tipo(valor)` | Identifica o tipo do valor. |
+| `texto(valor)` | Converte um valor em texto. |
+| `numero(valor)` | Converte texto numérico em número. |
+| `absoluto(numero)` | Retorna o valor absoluto. |
+| `arredondar(numero, casas)` | Arredonda um número. |
+| `minimo(a, b, ...)` / `maximo(a, b, ...)` | Menor ou maior número. |
+| `inserir(lista, indice, valor)` | Insere um item na lista. |
+| `remover(lista, indice)` | Remove e devolve um item. |
+| `remover(dicionario, chave)` | Remove e devolve um valor. |
+
+Exemplo:
+
+```nox
+variavel preco = numero("19.90")
+mostrar(arredondar(preco * 1.1, 2))
+```
