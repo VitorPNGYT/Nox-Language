@@ -155,6 +155,26 @@ mostrar(remover(itens, 0))
 mostrar(itens[0])"""
         self.assertEqual(self.rodar(codigo), ["1", "2"])
 
+
+    def test_funcao_pode_atualizar_variavel_global(self):
+        codigo = """variavel total = 5
+funcao incrementar()
+    total = total + 1
+fim
+incrementar()
+mostrar(total)"""
+        self.assertEqual(self.rodar(codigo), ["6"])
+
+    def test_importacao_circular_e_detectada(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = Path(pasta)
+            (raiz / "a.nox").write_text('importar "b.nox"\n', encoding="utf-8")
+            (raiz / "b.nox").write_text('importar "a.nox"\n', encoding="utf-8")
+            principal = raiz / "principal.nox"
+            codigo = 'importar "a.nox"'
+            with self.assertRaisesRegex(ErroNox, "circular"):
+                executar(codigo, arquivo_atual=principal)
+
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
         with self.assertRaisesRegex(ErroNox, "espera 1 argumento"):
