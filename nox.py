@@ -7,8 +7,12 @@ from noxlang.lexer import Token, analisar_tokens
 from noxlang.parser import Analisador
 from noxlang.interpreter import Interpretador
 from noxlang.runtime import executar, verificar_sintaxe
+from noxlang.repl import iniciar_repl
 
 def main() -> int:
+    if len(sys.argv) == 2 and sys.argv[1] == "--interativo":
+        iniciar_repl()
+        return 0
     verificar = len(sys.argv) == 3 and sys.argv[1] == "--verificar"
     if len(sys.argv) != 2 and not verificar:
         print("Uso: python nox.py [--verificar] caminho/do/arquivo.nox")
