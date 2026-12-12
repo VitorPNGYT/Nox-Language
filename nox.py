@@ -508,14 +508,25 @@ def executar(codigo: str, entrada: Callable[[str], str] | None = None,
     interpretador.executar_comandos(comandos)
 
 
+def verificar_sintaxe(codigo: str) -> None:
+    """Analisa um programa sem executar suas instruções."""
+    Analisador(analisar_tokens(codigo)).programa()
+
+
 def main() -> int:
-    if len(sys.argv) != 2:
-        print("Uso: python nox.py caminho/do/arquivo.nox")
+    verificar = len(sys.argv) == 3 and sys.argv[1] == "--verificar"
+    if len(sys.argv) != 2 and not verificar:
+        print("Uso: python nox.py [--verificar] caminho/do/arquivo.nox")
         return 2
-    caminho = sys.argv[1]
+    caminho = sys.argv[2] if verificar else sys.argv[1]
     try:
         with open(caminho, "r", encoding="utf-8") as arquivo:
-            executar(arquivo.read(), arquivo_atual=caminho)
+            codigo = arquivo.read()
+            if verificar:
+                verificar_sintaxe(codigo)
+                print("Sintaxe válida.")
+            else:
+                executar(codigo, arquivo_atual=caminho)
     except OSError as erro:
         print(f"Erro ao abrir arquivo: {erro}", file=sys.stderr)
         return 1
