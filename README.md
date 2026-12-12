@@ -32,6 +32,7 @@ mostrar(nome)
 - Funções com parâmetros e `retornar`
 - Listas com leitura, alteração, `adicionar()` e `tamanho()`
 - Dicionários com chaves de texto e funções `chaves()`, `valores()` e `contem()`
+- Biblioteca padrão com `tipo()`, `texto()`, `numero()`, `absoluto()`, `arredondar()`, `minimo()`, `maximo()`, `inserir()` e `remover()`
 - Importação de módulos com `importar "arquivo.nox"`
 - Verificação de sintaxe com `--verificar`
 - Terminal interativo com `--interativo`
