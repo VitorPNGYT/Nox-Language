@@ -16,7 +16,7 @@ TOKEN_RE = re.compile(
     r'(?P<ESPACO>[ \t]+)'
     r'|(?P<TEXTO>"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')'
     r'|(?P<NUMERO>\d+(?:\.\d+)?)'
-    r'|(?P<OPERADOR>==|!=|<=|>=|[+\-*/%<>=()\[\],])'
+    r'|(?P<OPERADOR>==|!=|<=|>=|[+\-*/%<>=()\[\],{}:])'
     r'|(?P<IDENT>[^\W\d]\w*)'
     r'|(?P<COMENTARIO>\#.*)',
     re.UNICODE,
