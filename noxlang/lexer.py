@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from .errors import ErroNox
 
-@dataclass
+@dataclass(slots=True)
 class Token:
     tipo: str
     valor: object
