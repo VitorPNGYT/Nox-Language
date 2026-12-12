@@ -40,6 +40,7 @@ mostrar(nome)
 - Dicionários com chaves de texto e funções `chaves()`, `valores()` e `contem()`
 - Biblioteca padrão com `tipo()`, `texto()`, `numero()`, `absoluto()`, `arredondar()`, `minimo()`, `maximo()`, `inserir()` e `remover()`
 - Importação de módulos com `importar "arquivo.nox"`
+- Depurador interativo com `--depurar`
 - Verificação de sintaxe com `--verificar`
 - Terminal interativo com `--interativo`
 - Entrada de dados com `ler()`
