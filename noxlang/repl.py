@@ -11,7 +11,8 @@ def iniciar_repl() -> None:
     """Inicia uma sessão interativa com variáveis persistentes."""
     interpretador = Interpretador()
     buffer: list[str] = []
-    print("Nox 0.3 em desenvolvimento. Digite :ajuda para comandos ou :sair para encerrar.")
+    from . import __version__
+    print(f"Nox {__version__}. Digite :ajuda para comandos ou :sair para encerrar.")
     while True:
         prompt = "...> " if buffer else "nox> "
         try:
