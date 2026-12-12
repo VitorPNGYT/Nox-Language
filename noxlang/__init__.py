@@ -1,6 +1,6 @@
 """Núcleo modular da linguagem Nox."""
 
-__version__ = "0.3.0.dev0"
+__version__ = "0.5.0.dev0"
 from .errors import ErroNox, RetornoNox
 from .lexer import Token, analisar_tokens
 from .parser import Analisador
