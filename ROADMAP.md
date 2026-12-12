@@ -27,10 +27,10 @@ Este roteiro organiza a evolução da linguagem por etapas. Cada etapa deve incl
 - [ ] Melhorias de desempenho e limites configuráveis.
 
 ## 1.0.0 — Primeira versão estável
-- [ ] Especificação da linguagem documentada.
+- [x] Especificação inicial da linguagem documentada (ainda sujeita a mudanças até 1.0).
 - [ ] Suíte de testes abrangente.
 - [ ] Compatibilidade documentada com Python e Android/Pydroid 3.
-- [ ] Exemplos completos e guia para iniciantes.
+- [x] Guia para iniciantes e exemplos iniciais.
 - [ ] Política de versões e compatibilidade.
 
 ## Nox Mobile e Desktop
