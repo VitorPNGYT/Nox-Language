@@ -1,4 +1,4 @@
-# Sintaxe da Nox 0.3.0-dev
+# Sintaxe da Nox 0.5.0-dev
 
 A Nox é interpretada e usa palavras-chave em português. Cada instrução termina no fim da linha; blocos terminam com `fim`.
 
