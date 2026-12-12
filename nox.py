@@ -1,7 +1,7 @@
-"""Interpretador da linguagem Nox (versao 0.1.0).
+"""Interpretador da linguagem Nox (versao 0.2.0).
 
-Recursos: mostrar, variavel, atribuicao, se/senao/fim,
-enquanto/fim, numeros, textos, operadores e logica booleana.
+Recursos: funcoes, retorno, listas, entrada de dados, variaveis,
+condicoes, repeticoes, operadores e funcoes internas.
 """
 
 from __future__ import annotations
@@ -10,10 +10,15 @@ import ast
 import re
 import sys
 from dataclasses import dataclass
+from typing import Callable
 
 
 class ErroNox(Exception):
     """Erro apresentado ao programador Nox."""
+
+
+class RetornoNox(Exception):
+    """Controle interno para encerrar uma funcao com um valor."""
 
 
 @dataclass
@@ -27,7 +32,7 @@ TOKEN_RE = re.compile(
     r'(?P<ESPACO>[ \t]+)'
     r'|(?P<TEXTO>"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')'
     r'|(?P<NUMERO>\d+(?:\.\d+)?)'
-    r'|(?P<OPERADOR>==|!=|<=|>=|[+\-*/%<>=()])'
+    r'|(?P<OPERADOR>==|!=|<=|>=|[+\-*/%<>=()\[\],])'
     r'|(?P<IDENT>[^\W\d]\w*)'
     r'|(?P<COMENTARIO>\#.*)',
     re.UNICODE,
@@ -56,9 +61,8 @@ def analisar_tokens(codigo: str) -> list[Token]:
                     raise ErroNox(f"Linha {numero_linha}: texto inválido.")
             elif tipo == "NUMERO":
                 valor = float(valor) if "." in valor else int(valor)
-            elif tipo == "IDENT":
-                if valor in ("verdadeiro", "falso"):
-                    tipo, valor = "BOOLEANO", valor == "verdadeiro"
+            elif tipo == "IDENT" and valor in ("verdadeiro", "falso"):
+                tipo, valor = "BOOLEANO", valor == "verdadeiro"
             tokens.append(Token(tipo, valor, numero_linha))
         tokens.append(Token("NOVA_LINHA", "\n", numero_linha))
     tokens.append(Token("FIM_ARQUIVO", None, len(codigo.splitlines()) + 1))
@@ -66,6 +70,13 @@ def analisar_tokens(codigo: str) -> list[Token]:
 
 
 class Analisador:
+    PRECEDENCIA = {
+        "ou": 1, "e": 2,
+        "==": 3, "!=": 3, "<": 3, ">": 3, "<=": 3, ">=": 3,
+        "+": 4, "-": 4,
+        "*": 5, "/": 5, "%": 5,
+    }
+
     def __init__(self, tokens: list[Token]):
         self.tokens = tokens
         self.pos = 0
@@ -88,6 +99,11 @@ class Analisador:
 
     def exigir(self, valor: object, mensagem: str) -> Token:
         if self.atual.valor != valor:
+            raise ErroNox(f"Linha {self.atual.linha}: {mensagem}")
+        return self.avancar()
+
+    def exigir_identificador(self, mensagem: str) -> Token:
+        if self.atual.tipo != "IDENT":
             raise ErroNox(f"Linha {self.atual.linha}: {mensagem}")
         return self.avancar()
 
@@ -126,6 +142,35 @@ class Analisador:
             self.fim_da_linha()
             return {"tipo": "declarar", "nome": nome.valor, "valor": valor, "linha": token.linha}
 
+        if token.tipo == "IDENT" and token.valor == "funcao":
+            self.avancar()
+            nome = self.exigir_identificador("esperado nome da função.")
+            self.exigir("(", "esperado '(' depois do nome da função.")
+            parametros = []
+            if self.atual.valor != ")":
+                while True:
+                    parametro = self.exigir_identificador("esperado nome de parâmetro.")
+                    if parametro.valor in parametros:
+                        raise ErroNox(f"Linha {parametro.linha}: parâmetro repetido.")
+                    parametros.append(parametro.valor)
+                    if not self.aceitar(","):
+                        break
+            self.exigir(")", "esperado ')' depois dos parâmetros.")
+            self.fim_da_linha()
+            corpo = self.programa(("fim",))
+            self.exigir("fim", "esperado 'fim' para encerrar a função.")
+            self.fim_da_linha()
+            return {"tipo": "funcao", "nome": nome.valor, "parametros": parametros,
+                    "corpo": corpo, "linha": token.linha}
+
+        if token.tipo == "IDENT" and token.valor == "retornar":
+            self.avancar()
+            valor = None
+            if self.atual.tipo not in ("NOVA_LINHA", "FIM_ARQUIVO"):
+                valor = self.expressao()
+            self.fim_da_linha()
+            return {"tipo": "retornar", "valor": valor, "linha": token.linha}
+
         if token.tipo == "IDENT" and token.valor == "se":
             self.avancar()
             condicao = self.expressao()
@@ -137,7 +182,8 @@ class Analisador:
                 senao = self.programa(("fim",))
             self.exigir("fim", "esperado 'fim' para encerrar o bloco se.")
             self.fim_da_linha()
-            return {"tipo": "se", "condicao": condicao, "entao": entao, "senao": senao, "linha": token.linha}
+            return {"tipo": "se", "condicao": condicao, "entao": entao,
+                    "senao": senao, "linha": token.linha}
 
         if token.tipo == "IDENT" and token.valor == "enquanto":
             self.avancar()
@@ -150,25 +196,20 @@ class Analisador:
 
         if token.tipo == "IDENT":
             nome = self.avancar()
+            if self.aceitar("["):
+                indice = self.expressao()
+                self.exigir("]", "esperado ']' depois do índice.")
+                self.exigir("=", "esperado '=' para alterar um item da lista.")
+                valor = self.expressao()
+                self.fim_da_linha()
+                return {"tipo": "atribuir_indice", "nome": nome.valor, "indice": indice,
+                        "valor": valor, "linha": nome.linha}
             self.exigir("=", "comando desconhecido. Para atribuir, use nome = valor.")
             valor = self.expressao()
             self.fim_da_linha()
             return {"tipo": "atribuir", "nome": nome.valor, "valor": valor, "linha": nome.linha}
 
         raise ErroNox(f"Linha {token.linha}: instrução inválida.")
-
-    def exigir_identificador(self, mensagem: str) -> Token:
-        if self.atual.tipo != "IDENT":
-            raise ErroNox(f"Linha {self.atual.linha}: {mensagem}")
-        return self.avancar()
-
-    # Analisador de expressões com precedência de operadores.
-    PRECEDENCIA = {
-        "ou": 1, "e": 2,
-        "==": 3, "!=": 3, "<": 3, ">": 3, "<=": 3, ">=": 3,
-        "+": 4, "-": 4,
-        "*": 5, "/": 5, "%": 5,
-    }
 
     def expressao(self, minimo: int = 1) -> dict:
         token = self.avancar()
@@ -181,12 +222,44 @@ class Analisador:
         elif token.valor == "(":
             esquerda = self.expressao()
             self.exigir(")", "esperado ')' na expressão.")
+        elif token.valor == "[":
+            itens = []
+            if self.atual.valor != "]":
+                while True:
+                    itens.append(self.expressao())
+                    if not self.aceitar(","):
+                        break
+            self.exigir("]", "esperado ']' depois dos itens.")
+            esquerda = {"tipo": "lista", "itens": itens, "linha": token.linha}
         elif token.tipo == "IDENT":
             esquerda = {"tipo": "variavel", "nome": token.valor, "linha": token.linha}
         else:
             raise ErroNox(f"Linha {token.linha}: expressão inválida.")
 
         while True:
+            if self.atual.valor == "(":
+                if 7 < minimo:
+                    break
+                self.avancar()
+                argumentos = []
+                if self.atual.valor != ")":
+                    while True:
+                        argumentos.append(self.expressao())
+                        if not self.aceitar(","):
+                            break
+                self.exigir(")", "esperado ')' depois dos argumentos.")
+                esquerda = {"tipo": "chamada", "alvo": esquerda, "argumentos": argumentos,
+                            "linha": token.linha}
+                continue
+            if self.atual.valor == "[":
+                if 7 < minimo:
+                    break
+                self.avancar()
+                indice = self.expressao()
+                self.exigir("]", "esperado ']' depois do índice.")
+                esquerda = {"tipo": "indice", "lista": esquerda, "indice": indice,
+                            "linha": token.linha}
+                continue
             operador = self.atual.valor
             precedencia = self.PRECEDENCIA.get(operador, 0)
             if precedencia < minimo:
@@ -199,43 +272,66 @@ class Analisador:
 
 
 class Interpretador:
-    def __init__(self, limite_repeticoes: int = 10000):
+    def __init__(self, limite_repeticoes: int = 10000,
+                 entrada: Callable[[str], str] | None = None):
         self.variaveis: dict[str, object] = {}
+        self.funcoes: dict[str, dict] = {}
         self.limite_repeticoes = limite_repeticoes
+        self.entrada = entrada if entrada is not None else input
+        self.profundidade = 0
+        self.limite_chamadas = 100
 
     def avaliar(self, no: dict):
         tipo = no["tipo"]
+        linha = no["linha"]
         if tipo == "literal":
             return no["valor"]
+        if tipo == "lista":
+            return [self.avaliar(item) for item in no["itens"]]
         if tipo == "variavel":
             nome = no["nome"]
             if nome not in self.variaveis:
-                raise ErroNox(f"Linha {no['linha']}: variável '{nome}' não foi definida.")
+                raise ErroNox(f"Linha {linha}: variável '{nome}' não foi definida.")
             return self.variaveis[nome]
+        if tipo == "indice":
+            lista = self.avaliar(no["lista"])
+            indice = self.indice(self.avaliar(no["indice"]), linha)
+            if not isinstance(lista, list):
+                raise ErroNox(f"Linha {linha}: o acesso por índice exige uma lista.")
+            try:
+                return lista[indice]
+            except IndexError:
+                raise ErroNox(f"Linha {linha}: índice fora dos limites da lista.")
+        if tipo == "chamada":
+            if no["alvo"]["tipo"] != "variavel":
+                raise ErroNox(f"Linha {linha}: chamada inválida.")
+            nome = no["alvo"]["nome"]
+            argumentos = [self.avaliar(arg) for arg in no["argumentos"]]
+            return self.chamar(nome, argumentos, linha)
         if tipo == "unario":
             valor = self.avaliar(no["valor"])
             if no["operador"] == "nao":
-                return not self.booleano(valor, no["linha"])
+                return not self.booleano(valor, linha)
             if not isinstance(valor, (int, float)) or isinstance(valor, bool):
-                raise ErroNox(f"Linha {no['linha']}: sinal exige um número.")
+                raise ErroNox(f"Linha {linha}: sinal exige um número.")
             return -valor if no["operador"] == "-" else valor
         if tipo == "binario":
             a = self.avaliar(no["esquerda"])
             op = no["operador"]
             if op == "e":
-                return self.booleano(a, no["linha"]) and self.booleano(self.avaliar(no["direita"]), no["linha"])
+                return self.booleano(a, linha) and self.booleano(self.avaliar(no["direita"]), linha)
             if op == "ou":
-                return self.booleano(a, no["linha"]) or self.booleano(self.avaliar(no["direita"]), no["linha"])
+                return self.booleano(a, linha) or self.booleano(self.avaliar(no["direita"]), linha)
             b = self.avaliar(no["direita"])
             try:
                 if op == "+": return a + b
                 if op == "-": return a - b
                 if op == "*": return a * b
                 if op == "/":
-                    if b == 0: raise ErroNox(f"Linha {no['linha']}: divisão por zero.")
+                    if b == 0: raise ErroNox(f"Linha {linha}: divisão por zero.")
                     return a / b
                 if op == "%":
-                    if b == 0: raise ErroNox(f"Linha {no['linha']}: divisão por zero.")
+                    if b == 0: raise ErroNox(f"Linha {linha}: divisão por zero.")
                     return a % b
                 if op == "==": return a == b
                 if op == "!=": return a != b
@@ -244,14 +340,62 @@ class Interpretador:
                 if op == "<=": return a <= b
                 if op == ">=": return a >= b
             except TypeError:
-                raise ErroNox(f"Linha {no['linha']}: tipos incompatíveis na operação.")
+                raise ErroNox(f"Linha {linha}: tipos incompatíveis na operação.")
         raise ErroNox("Erro interno ao avaliar expressão.")
+
+    @staticmethod
+    def indice(valor, linha: int) -> int:
+        if not isinstance(valor, int) or isinstance(valor, bool):
+            raise ErroNox(f"Linha {linha}: o índice precisa ser um número inteiro.")
+        return valor
 
     @staticmethod
     def booleano(valor, linha: int) -> bool:
         if not isinstance(valor, bool):
             raise ErroNox(f"Linha {linha}: a condição precisa ser verdadeiro ou falso.")
         return valor
+
+    def chamar(self, nome: str, argumentos: list, linha: int):
+        if nome == "tamanho":
+            if len(argumentos) != 1 or not isinstance(argumentos[0], (list, str)):
+                raise ErroNox(f"Linha {linha}: tamanho() recebe uma lista ou texto.")
+            return len(argumentos[0])
+        if nome == "adicionar":
+            if len(argumentos) != 2 or not isinstance(argumentos[0], list):
+                raise ErroNox(f"Linha {linha}: adicionar() recebe uma lista e um valor.")
+            argumentos[0].append(argumentos[1])
+            return None
+        if nome == "ler":
+            if len(argumentos) > 1:
+                raise ErroNox(f"Linha {linha}: ler() recebe zero ou um argumento.")
+            mensagem = argumentos[0] if argumentos else ""
+            if not isinstance(mensagem, str):
+                raise ErroNox(f"Linha {linha}: a mensagem de ler() precisa ser um texto.")
+            try:
+                return self.entrada(mensagem)
+            except (EOFError, OSError) as erro:
+                raise ErroNox(f"Linha {linha}: não foi possível ler a entrada ({erro}).")
+        if nome not in self.funcoes:
+            raise ErroNox(f"Linha {linha}: função '{nome}' não foi definida.")
+        funcao = self.funcoes[nome]
+        parametros = funcao["parametros"]
+        if len(argumentos) != len(parametros):
+            raise ErroNox(f"Linha {linha}: '{nome}' espera {len(parametros)} argumento(s), recebeu {len(argumentos)}.")
+        if self.profundidade >= self.limite_chamadas:
+            raise ErroNox(f"Linha {linha}: limite de chamadas de função atingido.")
+        anteriores = self.variaveis
+        locais = dict(zip(parametros, argumentos))
+        self.variaveis = {**anteriores, **locais}
+        self.profundidade += 1
+        try:
+            try:
+                self.executar_comandos(funcao["corpo"])
+            except RetornoNox as retorno:
+                return retorno.args[0] if retorno.args else None
+            return None
+        finally:
+            self.variaveis = anteriores
+            self.profundidade -= 1
 
     def executar_comandos(self, comandos: list[dict]) -> None:
         for comando in comandos:
@@ -269,6 +413,22 @@ class Interpretador:
                 if nome not in self.variaveis:
                     raise ErroNox(f"Linha {linha}: variável '{nome}' não foi definida.")
                 self.variaveis[nome] = self.avaliar(comando["valor"])
+            elif tipo == "atribuir_indice":
+                nome = comando["nome"]
+                if nome not in self.variaveis or not isinstance(self.variaveis[nome], list):
+                    raise ErroNox(f"Linha {linha}: '{nome}' não é uma lista definida.")
+                indice = self.indice(self.avaliar(comando["indice"]), linha)
+                try:
+                    self.variaveis[nome][indice] = self.avaliar(comando["valor"])
+                except IndexError:
+                    raise ErroNox(f"Linha {linha}: índice fora dos limites da lista.")
+            elif tipo == "funcao":
+                nome = comando["nome"]
+                if nome in self.funcoes or nome in ("mostrar", "ler", "tamanho", "adicionar"):
+                    raise ErroNox(f"Linha {linha}: função '{nome}' já existe ou é reservada.")
+                self.funcoes[nome] = comando
+            elif tipo == "retornar":
+                raise RetornoNox(self.avaliar(comando["valor"]) if comando["valor"] else None)
             elif tipo == "se":
                 condicao = self.booleano(self.avaliar(comando["condicao"]), linha)
                 self.executar_comandos(comando["entao"] if condicao else comando["senao"])
@@ -281,10 +441,10 @@ class Interpretador:
                     self.executar_comandos(comando["corpo"])
 
 
-def executar(codigo: str) -> None:
+def executar(codigo: str, entrada: Callable[[str], str] | None = None) -> None:
     tokens = analisar_tokens(codigo)
     comandos = Analisador(tokens).programa()
-    Interpretador().executar_comandos(comandos)
+    Interpretador(entrada=entrada).executar_comandos(comandos)
 
 
 def main() -> int:
