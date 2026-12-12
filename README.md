@@ -2,7 +2,7 @@
 
 **Nox** é uma linguagem de programação interpretada, com sintaxe em português e interpretador escrito em Python.
 
-> Estado: versão de desenvolvimento **0.3.0-dev**.
+> Estado: versão de desenvolvimento **0.5.0-dev**.
 
 ## Executar
 
@@ -27,7 +27,7 @@ variavel nome = "Nox"
 mostrar(nome)
 ```
 
-## Recursos da versão 0.3.0-dev
+## Recursos da versão 0.5.0-dev
 
 - Saída com `mostrar(expressao)`
 - Variáveis e atribuição
