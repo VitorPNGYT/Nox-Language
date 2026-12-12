@@ -209,6 +209,22 @@ fim"""
         )
         self.assertEqual(instrucoes, ["declarar", "mostrar"])
 
+
+    def test_rastreamento_de_chamadas_em_erro(self):
+        codigo = """funcao dividir()
+    retornar 10 / 0
+fim
+funcao executar()
+    retornar dividir()
+fim
+executar()"""
+        with self.assertRaises(ErroNox) as contexto:
+            self.rodar(codigo)
+        mensagem = str(contexto.exception)
+        self.assertIn("Rastreamento de chamadas", mensagem)
+        self.assertIn("dividir", mensagem)
+        self.assertIn("executar", mensagem)
+
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
         with self.assertRaisesRegex(ErroNox, "espera 1 argumento"):
