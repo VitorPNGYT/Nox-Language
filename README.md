@@ -28,7 +28,8 @@ mostrar(nome)
 - Variáveis e atribuição
 - Números, textos, booleanos e listas
 - Operações matemáticas, comparações e lógica
-- Condições `se/senao/fim` e repetição `enquanto/fim`
+- Condições `se/senao/fim` e laços `enquanto/fim` e `para/fim`
+- Controle de laço com `interromper` e `continuar`
 - Funções com parâmetros e `retornar`
 - Listas com leitura, alteração, `adicionar()` e `tamanho()`
 - Dicionários com chaves de texto e funções `chaves()`, `valores()` e `contem()`
