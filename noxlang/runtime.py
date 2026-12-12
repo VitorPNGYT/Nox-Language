@@ -8,10 +8,11 @@ from .lexer import analisar_tokens
 from .parser import Analisador
 
 def executar(codigo: str, entrada: Callable[[str], str] | None = None,
-             arquivo_atual: str | Path | None = None) -> None:
+             arquivo_atual: str | Path | None = None,
+             observador: Callable[[dict, Interpretador], None] | None = None) -> None:
     tokens = analisar_tokens(codigo)
     comandos = Analisador(tokens).programa()
-    interpretador = Interpretador(entrada=entrada)
+    interpretador = Interpretador(entrada=entrada, observador=observador)
     if arquivo_atual is not None:
         interpretador.arquivo_atual = Path(arquivo_atual).resolve()
     interpretador.executar_comandos(comandos)
