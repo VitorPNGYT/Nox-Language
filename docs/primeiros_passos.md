@@ -80,7 +80,31 @@ mostrar(jogador["nome"])
 jogador["vidas"] = 5
 ```
 
-## 7. Separar código em módulos
+## 7. Classes e objetos
+
+Use classes para agrupar dados e comportamentos. O método `iniciar` é opcional e funciona como construtor.
+
+```nox
+classe Jogador
+    funcao iniciar(self, nome, vida)
+        self.nome = nome
+        self.vida = vida
+    fim
+
+    funcao receber_dano(self, dano)
+        self.vida = self.vida - dano
+        retornar self.vida
+    fim
+fim
+
+variavel sonic = Jogador("Sonic", 100)
+mostrar(sonic.receber_dano(20))
+mostrar(sonic.nome)
+```
+
+Cada objeto guarda seus próprios atributos. O primeiro parâmetro de todo método precisa ser `self`.
+
+## 8. Separar código em módulos
 
 Crie `matematica.nox` com uma função e importe-a em outro arquivo:
 
@@ -91,7 +115,7 @@ mostrar(dobro(10))
 
 O caminho é relativo ao arquivo que faz a importação.
 
-## 8. Entrada e biblioteca padrão
+## 9. Entrada e biblioteca padrão
 
 ```nox
 variavel idade = numero(ler("Qual sua idade? "))
@@ -100,14 +124,14 @@ mostrar("Você informou " + texto(idade))
 
 Outras funções incluem `tipo`, `absoluto`, `arredondar`, `minimo`, `maximo`, `tamanho`, `chaves` e `valores`.
 
-## 9. Ferramentas
+## 10. Ferramentas
 
 - `nox --verificar ola.nox`: encontra erros de sintaxe sem executar.
 - `nox --depurar ola.nox`: avança instrução por instrução.
 - `nox --interativo`: abre o terminal interativo.
 - `nox --versao`: mostra a versão.
 
-## 10. Testes e exemplos
+## 11. Testes e exemplos
 
 No repositório, execute os testes com:
 
