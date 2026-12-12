@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import re
 import sys
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Callable
 
@@ -133,6 +134,14 @@ class Analisador:
             self.exigir(")", "esperado ')' depois do valor.")
             self.fim_da_linha()
             return {"tipo": "mostrar", "valor": valor, "linha": token.linha}
+
+        if token.tipo == "IDENT" and token.valor == "importar":
+            self.avancar()
+            caminho = self.avancar()
+            if caminho.tipo != "TEXTO" or not isinstance(caminho.valor, str):
+                raise ErroNox(f"Linha {token.linha}: importar exige o caminho de um arquivo entre aspas.")
+            self.fim_da_linha()
+            return {"tipo": "importar", "caminho": caminho.valor, "linha": token.linha}
 
         if token.tipo == "IDENT" and token.valor == "variavel":
             self.avancar()
@@ -289,6 +298,9 @@ class Interpretador:
         self.profundidade = 0
         self.nomes_locais: set[str] = set()
         self.limite_chamadas = 100
+        self.arquivo_atual: Path | None = None
+        self.modulos_carregados: set[Path] = set()
+        self.modulos_carregando: set[Path] = set()
 
     def avaliar(self, no: dict):
         tipo = no["tipo"]
@@ -413,7 +425,31 @@ class Interpretador:
         for comando in comandos:
             tipo = comando["tipo"]
             linha = comando["linha"]
-            if tipo == "mostrar":
+            if tipo == "importar":
+                if self.arquivo_atual is None:
+                    raise ErroNox(f"Linha {linha}: importar só funciona ao executar um arquivo Nox.")
+                caminho = (self.arquivo_atual.parent / comando["caminho"]).resolve()
+                if caminho in self.modulos_carregados:
+                    continue
+                if caminho in self.modulos_carregando:
+                    raise ErroNox(f"Linha {linha}: dependência circular detectada ao importar '{comando['caminho']}'.")
+                if caminho.suffix != ".nox":
+                    raise ErroNox(f"Linha {linha}: módulos Nox devem usar a extensão .nox.")
+                try:
+                    codigo_modulo = caminho.read_text(encoding="utf-8")
+                except OSError as erro:
+                    raise ErroNox(f"Linha {linha}: não foi possível importar '{comando['caminho']}': {erro}.")
+                self.modulos_carregando.add(caminho)
+                arquivo_anterior = self.arquivo_atual
+                self.arquivo_atual = caminho
+                try:
+                    comandos_modulo = Analisador(analisar_tokens(codigo_modulo)).programa()
+                    self.executar_comandos(comandos_modulo)
+                    self.modulos_carregados.add(caminho)
+                finally:
+                    self.arquivo_atual = arquivo_anterior
+                    self.modulos_carregando.remove(caminho)
+            elif tipo == "mostrar":
                 print(self.avaliar(comando["valor"]))
             elif tipo == "declarar":
                 nome = comando["nome"]
@@ -462,10 +498,14 @@ class Interpretador:
                     self.executar_comandos(comando["corpo"])
 
 
-def executar(codigo: str, entrada: Callable[[str], str] | None = None) -> None:
+def executar(codigo: str, entrada: Callable[[str], str] | None = None,
+             arquivo_atual: str | Path | None = None) -> None:
     tokens = analisar_tokens(codigo)
     comandos = Analisador(tokens).programa()
-    Interpretador(entrada=entrada).executar_comandos(comandos)
+    interpretador = Interpretador(entrada=entrada)
+    if arquivo_atual is not None:
+        interpretador.arquivo_atual = Path(arquivo_atual).resolve()
+    interpretador.executar_comandos(comandos)
 
 
 def main() -> int:
@@ -475,7 +515,7 @@ def main() -> int:
     caminho = sys.argv[1]
     try:
         with open(caminho, "r", encoding="utf-8") as arquivo:
-            executar(arquivo.read())
+            executar(arquivo.read(), arquivo_atual=caminho)
     except OSError as erro:
         print(f"Erro ao abrir arquivo: {erro}", file=sys.stderr)
         return 1
