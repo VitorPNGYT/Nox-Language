@@ -7,6 +7,7 @@ As mudanças relevantes do projeto são registradas neste arquivo.
 ### Adicionado
 - Núcleo dividido em pacote Python instalável `noxlang`.
 - Comando de terminal `nox` e opção `--versao`.
+- Depurador interativo com execução passo a passo, inspeção de variáveis e modo contínuo.
 - Laço `para`, `interromper` e `continuar`.
 - CI instala o pacote e executa exemplos de ponta a ponta.
 
