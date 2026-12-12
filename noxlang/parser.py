@@ -127,6 +127,23 @@ class Analisador:
             return {"tipo": "se", "condicao": condicao, "entao": entao,
                     "senao": senao, "linha": token.linha}
 
+        if token.tipo == "IDENT" and token.valor == "para":
+            self.avancar()
+            nome = self.exigir_identificador("esperado nome da variável do laço.")
+            self.exigir("em", "esperado 'em' depois da variável do laço.")
+            colecao = self.expressao()
+            self.fim_da_linha()
+            corpo = self.programa(("fim",))
+            self.exigir("fim", "esperado 'fim' para encerrar o para.")
+            self.fim_da_linha()
+            return {"tipo": "para", "nome": nome.valor, "colecao": colecao,
+                    "corpo": corpo, "linha": token.linha}
+
+        if token.tipo == "IDENT" and token.valor in ("interromper", "continuar"):
+            self.avancar()
+            self.fim_da_linha()
+            return {"tipo": token.valor, "linha": token.linha}
+
         if token.tipo == "IDENT" and token.valor == "enquanto":
             self.avancar()
             condicao = self.expressao()
