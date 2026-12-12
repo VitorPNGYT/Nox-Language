@@ -28,6 +28,13 @@ class Interpretador:
             return no["valor"]
         if tipo == "lista":
             return [self.avaliar(item) for item in no["itens"]]
+        if tipo == "dicionario":
+            resultado = {}
+            for chave, expressao in no["itens"]:
+                if chave in resultado:
+                    raise ErroNox(f"Linha {linha}: chave duplicada no dicionário: '{chave}'.")
+                resultado[chave] = self.avaliar(expressao)
+            return resultado
         if tipo == "variavel":
             nome = no["nome"]
             if nome not in self.variaveis:
@@ -36,12 +43,18 @@ class Interpretador:
         if tipo == "indice":
             lista = self.avaliar(no["lista"])
             indice = self.indice(self.avaliar(no["indice"]), linha)
-            if not isinstance(lista, list):
-                raise ErroNox(f"Linha {linha}: o acesso por índice exige uma lista.")
-            try:
+            if isinstance(lista, list):
+                try:
+                    return lista[indice]
+                except IndexError:
+                    raise ErroNox(f"Linha {linha}: índice fora dos limites da lista.")
+            if isinstance(lista, dict):
+                if not isinstance(indice, str):
+                    raise ErroNox(f"Linha {linha}: a chave do dicionário precisa ser um texto.")
+                if indice not in lista:
+                    raise ErroNox(f"Linha {linha}: chave '{indice}' não encontrada no dicionário.")
                 return lista[indice]
-            except IndexError:
-                raise ErroNox(f"Linha {linha}: índice fora dos limites da lista.")
+            raise ErroNox(f"Linha {linha}: o acesso por índice exige uma lista ou dicionário.")
         if tipo == "chamada":
             if no["alvo"]["tipo"] != "variavel":
                 raise ErroNox(f"Linha {linha}: chamada inválida.")
@@ -97,9 +110,24 @@ class Interpretador:
 
     def chamar(self, nome: str, argumentos: list, linha: int):
         if nome == "tamanho":
-            if len(argumentos) != 1 or not isinstance(argumentos[0], (list, str)):
-                raise ErroNox(f"Linha {linha}: tamanho() recebe uma lista ou texto.")
+            if len(argumentos) != 1 or not isinstance(argumentos[0], (list, dict, str)):
+                raise ErroNox(f"Linha {linha}: tamanho() recebe uma lista, dicionário ou texto.")
             return len(argumentos[0])
+        if nome == "chaves":
+            if len(argumentos) != 1 or not isinstance(argumentos[0], dict):
+                raise ErroNox(f"Linha {linha}: chaves() recebe um dicionário.")
+            return list(argumentos[0].keys())
+        if nome == "valores":
+            if len(argumentos) != 1 or not isinstance(argumentos[0], dict):
+                raise ErroNox(f"Linha {linha}: valores() recebe um dicionário.")
+            return list(argumentos[0].values())
+        if nome == "contem":
+            if len(argumentos) != 2:
+                raise ErroNox(f"Linha {linha}: contem() recebe dois argumentos.")
+            try:
+                return argumentos[1] in argumentos[0]
+            except TypeError:
+                raise ErroNox(f"Linha {linha}: tipo incompatível em contem().")
         if nome == "adicionar":
             if len(argumentos) != 2 or not isinstance(argumentos[0], list):
                 raise ErroNox(f"Linha {linha}: adicionar() recebe uma lista e um valor.")
@@ -187,13 +215,20 @@ class Interpretador:
                 self.variaveis[nome] = valor
             elif tipo == "atribuir_indice":
                 nome = comando["nome"]
-                if nome not in self.variaveis or not isinstance(self.variaveis[nome], list):
-                    raise ErroNox(f"Linha {linha}: '{nome}' não é uma lista definida.")
-                indice = self.indice(self.avaliar(comando["indice"]), linha)
-                try:
-                    self.variaveis[nome][indice] = self.avaliar(comando["valor"])
-                except IndexError:
-                    raise ErroNox(f"Linha {linha}: índice fora dos limites da lista.")
+                if nome not in self.variaveis or not isinstance(self.variaveis[nome], (list, dict)):
+                    raise ErroNox(f"Linha {linha}: '{nome}' não é uma lista ou dicionário definido.")
+                indice = self.avaliar(comando["indice"])
+                valor = self.avaliar(comando["valor"])
+                if isinstance(self.variaveis[nome], list):
+                    indice = self.indice(indice, linha)
+                    try:
+                        self.variaveis[nome][indice] = valor
+                    except IndexError:
+                        raise ErroNox(f"Linha {linha}: índice fora dos limites da lista.")
+                else:
+                    if not isinstance(indice, str):
+                        raise ErroNox(f"Linha {linha}: a chave do dicionário precisa ser um texto.")
+                    self.variaveis[nome][indice] = valor
             elif tipo == "funcao":
                 nome = comando["nome"]
                 if nome in self.funcoes or nome in ("mostrar", "ler", "tamanho", "adicionar"):
