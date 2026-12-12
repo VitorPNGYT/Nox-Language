@@ -282,6 +282,7 @@ class Interpretador:
     def __init__(self, limite_repeticoes: int = 10000,
                  entrada: Callable[[str], str] | None = None):
         self.variaveis: dict[str, object] = {}
+        self.globais = self.variaveis
         self.funcoes: dict[str, dict] = {}
         self.limite_repeticoes = limite_repeticoes
         self.entrada = entrada if entrada is not None else input
@@ -426,6 +427,8 @@ class Interpretador:
                 if nome not in self.variaveis:
                     raise ErroNox(f"Linha {linha}: variável '{nome}' não foi definida.")
                 valor = self.avaliar(comando["valor"])
+                if self.profundidade > 0 and nome not in self.nomes_locais:
+                    self.globais[nome] = valor
                 self.variaveis[nome] = valor
             elif tipo == "atribuir_indice":
                 nome = comando["nome"]
