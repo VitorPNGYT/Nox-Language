@@ -397,6 +397,19 @@ variavel jogador = Jogador()"""
         with self.assertRaisesRegex(ErroNox, "espera 2 argumento"):
             self.rodar(codigo)
 
+
+    def test_instancias_tem_identidade_independente(self):
+        codigo = """classe Caixa
+    funcao iniciar(self, valor)
+        self.valor = valor
+    fim
+fim
+variavel primeira = Caixa(5)
+variavel segunda = Caixa(5)
+mostrar(primeira == segunda)
+mostrar(texto(primeira))"""
+        self.assertEqual(self.rodar(codigo), ["False", "<objeto Caixa>"])
+
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
         with self.assertRaisesRegex(ErroNox, "espera 1 argumento"):
