@@ -11,10 +11,12 @@ As mudanças relevantes do projeto são registradas neste arquivo.
 - Rastreamento de chamadas de funções nas mensagens de erro.
 - Especificação inicial em EBNF, guia de primeiros passos e política de versionamento.
 - CI expandido para Python 3.10, 3.11, 3.12 e 3.13.
-- Suíte ampliada para 50 testes automatizados, incluindo classes, métodos, construtores e casos inválidos.
+- Suíte ampliada para 51 testes automatizados, incluindo classes, métodos, construtores e casos inválidos.
 - Classes e objetos com atributos por instância, construtor opcional `iniciar` e métodos com `self`.
 - Limites de repetição e chamadas configuráveis pela API Python.
 - Tokens e objetos internos otimizados com `dataclass(slots=True)` e benchmark reprodutível.
+- REPL com suporte a blocos de classe em múltiplas linhas.
+- CI compila os módulos e executa o benchmark em Python 3.10 a 3.13.
 - Laço `para`, `interromper` e `continuar`.
 - CI instala o pacote e executa exemplos de ponta a ponta.
 
