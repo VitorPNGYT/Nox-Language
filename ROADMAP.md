@@ -22,7 +22,7 @@ Este roteiro organiza a evolução da linguagem por etapas. Cada etapa deve incl
 
 ## 0.5.0 — Recursos avançados
 - [x] Dicionários/estruturas de chave e valor.
-- [ ] Laços adicionais e controle de fluxo.
+- [x] Laço `para` e controle de fluxo com `interromper` e `continuar`.
 - [ ] Classes e objetos, após estabilizar funções e tipos.
 - [ ] Melhorias de desempenho e limites configuráveis.
 
