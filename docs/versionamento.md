@@ -4,7 +4,7 @@ A Nox usa versionamento semântico no formato **MAJOR.MINOR.PATCH** depois da ve
 
 ## Antes da versão 1.0.0
 
-A série `0.x` é de desenvolvimento. Recursos, sintaxe e APIs podem mudar entre versões menores. Versões de pré-lançamento usam sufixos como `0.3.0.dev0`.
+A série `0.x` é de desenvolvimento. Recursos, sintaxe e APIs podem mudar entre versões menores. Versões de pré-lançamento usam sufixos como `0.5.0.dev0`.
 
 ## A partir da versão 1.0.0
 
