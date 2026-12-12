@@ -2,22 +2,37 @@
 
 **Nox** é uma linguagem de programação interpretada, com sintaxe em português e interpretador escrito em Python.
 
-> Estado: versão de desenvolvimento **0.5.0-dev**.
+> Estado atual: **0.5.0-dev**. Ainda não é uma versão estável.
 
-## Executar
+## Requisitos
 
-Requer Python 3.10 ou superior. O núcleo não usa dependências externas. Para instalar o comando `nox` no ambiente Python:
+- Python 3.10 ou superior.
+- Nenhuma dependência externa em tempo de execução.
+
+## Instalação e execução
+
+No computador ou terminal Python:
 
 ```bash
 python -m pip install .
 nox --versao
 ```
 
+Também é possível executar diretamente a partir do repositório:
+
 ```bash
 python nox.py examples/ola_mundo.nox
 ```
 
-No Android, execute pelo Pydroid 3. A IDE Android própria está no planejamento e ainda não faz parte desta versão.
+### Android / Pydroid 3
+
+O núcleo foi escrito em Python e não depende de bibliotecas externas em tempo de execução. Para testar no Pydroid 3, abra ou clone o repositório, navegue até a pasta do projeto e execute:
+
+```bash
+python nox.py examples/ola_mundo.nox
+```
+
+A compatibilidade com versões e configurações específicas do Pydroid 3 ainda precisa ser validada em dispositivos reais. A IDE Android própria não faz parte desta versão.
 
 ## Primeiro programa
 
@@ -27,30 +42,23 @@ variavel nome = "Nox"
 mostrar(nome)
 ```
 
-## Recursos da versão 0.5.0-dev
+## Recursos implementados em 0.5.0-dev
 
-- Saída com `mostrar(expressao)`
-- Variáveis e atribuição
-- Números, textos, booleanos e listas
-- Operações matemáticas, comparações e lógica
-- Condições `se/senao/fim` e laços `enquanto/fim` e `para/fim`
-- Controle de laço com `interromper` e `continuar`
-- Funções com parâmetros, escopo local e `retornar`
-- Classes, objetos independentes, atributos, construtores `iniciar` e métodos com `self`
-- Listas com leitura, alteração, `adicionar()` e `tamanho()`
-- Dicionários com chaves de texto e funções `chaves()`, `valores()` e `contem()`
-- Biblioteca padrão com `tipo()`, `texto()`, `numero()`, `absoluto()`, `arredondar()`, `minimo()`, `maximo()`, `inserir()` e `remover()`
-- Importação de módulos com `importar "arquivo.nox"`
-- Depurador interativo com `--depurar`
-- Verificação de sintaxe com `--verificar`
-- Terminal interativo com `--interativo`
-- Entrada de dados com `ler()`
-- Importação de módulos com `importar "arquivo.nox"`
-- Verificação de sintaxe com `python nox.py --verificar arquivo.nox`
-- Comentários com `#`
-- Erros com indicação de linha e rastreamento de chamadas de funções
-- Limites configuráveis de repetições e chamadas pela API Python
-- Benchmark reprodutível e tokens otimizados com `slots`
+- Saída com `mostrar(expressao)`.
+- Variáveis, atribuição e tipos básicos: números, textos, booleanos e nulo.
+- Operações matemáticas, comparações e lógica com `e`, `ou` e `nao`.
+- Condições `se/senao/fim`.
+- Laços `enquanto/fim` e `para/fim`, com `interromper` e `continuar`.
+- Funções com parâmetros, escopo local e `retornar`.
+- Listas e dicionários.
+- Classes, objetos independentes, atributos, construtores `iniciar` e métodos com `self`.
+- Biblioteca padrão: `tamanho`, `adicionar`, `ler`, `chaves`, `valores`, `contem`, `tipo`, `texto`, `numero`, `absoluto`, `arredondar`, `minimo`, `maximo`, `inserir` e `remover`.
+- Importação de módulos locais com `importar "arquivo.nox"`.
+- Depurador interativo com `--depurar`.
+- Verificação de sintaxe sem executar o programa com `--verificar`.
+- Terminal interativo com `--interativo`.
+- Erros com indicação de linha e rastreamento de chamadas.
+- Limites configuráveis de repetições e chamadas pela API Python.
 
 ## Exemplo
 
@@ -72,17 +80,18 @@ mostrar(tamanho(valores))
 - [Política de versões](docs/versionamento.md)
 - [Referência de sintaxe](docs/sintaxe.md)
 - [Roteiro de desenvolvimento](ROADMAP.md)
+- [Checklist de lançamento 1.0.0](RELEASE_CHECKLIST.md)
 
-## Estrutura
+## Estrutura do projeto
 
-- `nox.py`: ponto de entrada e compatibilidade da CLI.
+- `nox.py`: ponto de entrada e interface de linha de comando.
 - `noxlang/`: lexer, parser, interpretador, runtime, erros e REPL.
 - `examples/`: programas de exemplo.
-- `benchmarks/`: medições simples de desempenho.
+- `benchmarks/`: medições de desempenho.
 - `tests/`: testes automatizados.
-- `docs/`: documentação da sintaxe.
+- `docs/`: documentação da linguagem.
 
-## Verificar sintaxe sem executar
+## Verificar sintaxe
 
 ```bash
 python nox.py --verificar examples/ola_mundo.nox
@@ -94,10 +103,10 @@ python nox.py --verificar examples/ola_mundo.nox
 python -m unittest discover -s tests -v
 ```
 
-## Limitações atuais
+## Limitações conhecidas
 
-Ainda não há herança, métodos estáticos, propriedades, exceções capturáveis em Nox, tipagem estática ou IDE própria. O REPL é textual, os módulos são arquivos locais e a linguagem continua interpretada.
+A versão atual não oferece herança, métodos estáticos, propriedades, exceções capturáveis em Nox ou tipagem estática. Os módulos são arquivos locais, o REPL é textual e a linguagem continua interpretada. Não existe IDE própria para Android ou desktop.
 
 ## Licença
 
-MIT. Consulte `LICENSE`.
+Distribuída sob a licença MIT. Consulte o arquivo [LICENSE](LICENSE).
