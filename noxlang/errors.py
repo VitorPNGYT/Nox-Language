@@ -14,11 +14,11 @@ class ErroNox(Exception):
     def __str__(self) -> str:
         if not self.contexto:
             return self.mensagem
-        pilha = "\\n".join(
+        pilha = "\n".join(
             f"  chamada de '{nome}' na linha {linha}"
             for nome, linha in reversed(self.contexto)
         )
-        return f"{self.mensagem}\\nRastreamento de chamadas:\\n{pilha}"
+        return f"{self.mensagem}\nRastreamento de chamadas:\n{pilha}"
 
 class RetornoNox(Exception):
     """Controle interno para encerrar uma função com um valor."""
