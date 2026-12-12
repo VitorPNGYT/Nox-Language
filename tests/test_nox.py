@@ -269,6 +269,84 @@ repetir()"""
             with self.assertRaisesRegex(ErroNox, "não foi possível importar"):
                 executar('importar "ausente.nox"', arquivo_atual=principal)
 
+
+    def test_classe_cria_objeto_e_guarda_atributos(self):
+        codigo = """classe Jogador
+    funcao iniciar(self, nome, vida)
+        self.nome = nome
+        self.vida = vida
+    fim
+fim
+variavel sonic = Jogador("Sonic", 100)
+mostrar(sonic.nome)
+mostrar(sonic.vida)
+sonic.vida = 80
+mostrar(sonic.vida)
+mostrar(tipo(sonic))"""
+        self.assertEqual(self.rodar(codigo), ["Sonic", "100", "80", "objeto"])
+
+    def test_metodos_acessam_e_alteram_o_proprio_objeto(self):
+        codigo = """classe Contador
+    funcao iniciar(self)
+        self.valor = 0
+    fim
+    funcao somar(self, quantidade)
+        self.valor = self.valor + quantidade
+        retornar self.valor
+    fim
+fim
+variavel contador = Contador()
+mostrar(contador.somar(3))
+mostrar(contador.somar(4))
+mostrar(contador.valor)"""
+        self.assertEqual(self.rodar(codigo), ["3", "7", "7"])
+
+    def test_objetos_da_mesma_classe_tem_atributos_independentes(self):
+        codigo = """classe Caixa
+    funcao iniciar(self, valor)
+        self.valor = valor
+    fim
+fim
+variavel primeira = Caixa(10)
+variavel segunda = Caixa(20)
+primeira.valor = 15
+mostrar(primeira.valor)
+mostrar(segunda.valor)"""
+        self.assertEqual(self.rodar(codigo), ["15", "20"])
+
+    def test_classe_sem_construtor_nao_recebe_argumentos(self):
+        codigo = """classe Vazia
+fim
+variavel objeto = Vazia()"""
+        self.rodar(codigo)
+        with self.assertRaisesRegex(ErroNox, "não possui iniciar"):
+            self.rodar('classe Vazia\nfim\nvariavel objeto = Vazia(1)')
+
+    def test_metodo_precisa_de_self(self):
+        codigo = """classe Invalida
+    funcao iniciar(nome)
+        mostrar(nome)
+    fim
+fim
+variavel objeto = Invalida()"""
+        with self.assertRaisesRegex(ErroNox, "primeiro parâmetro"):
+            self.rodar(codigo)
+
+    def test_acesso_a_atributo_inexistente(self):
+        codigo = """classe Jogador
+fim
+variavel jogador = Jogador()
+mostrar(jogador.nome)"""
+        with self.assertRaisesRegex(ErroNox, "não existe"):
+            self.rodar(codigo)
+
+    def test_limites_de_execucao_configuraveis(self):
+        codigo = "variavel contador = 0\nenquanto contador < 3\n contador = contador + 1\nfim"
+        with self.assertRaisesRegex(ErroNox, "limite de repetições"):
+            executar(codigo, limite_repeticoes=2)
+        with self.assertRaises(ValueError):
+            executar("mostrar(1)", limite_chamadas=0)
+
     def test_quantidade_de_argumentos(self):
         codigo = "funcao dobro(x)\n retornar x * 2\nfim\nmostrar(dobro())"
         with self.assertRaisesRegex(ErroNox, "espera 1 argumento"):
