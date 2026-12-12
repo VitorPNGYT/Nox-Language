@@ -31,7 +31,7 @@ Este roteiro organiza a evolução da linguagem por etapas. Cada etapa deve incl
 - [ ] Suíte de testes abrangente.
 - [ ] Compatibilidade documentada com Python e Android/Pydroid 3.
 - [x] Guia para iniciantes e exemplos iniciais.
-- [ ] Política de versões e compatibilidade.
+- [x] Política de versões e compatibilidade documentada.
 
 ## Nox Mobile e Desktop
 - [ ] Definir interface do editor e console.
