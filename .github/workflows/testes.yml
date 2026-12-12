@@ -18,3 +18,15 @@ jobs:
           python-version: "3.12"
       - name: Executar testes
         run: python -m unittest discover -s tests -v
+
+      - name: Verificar sintaxe dos exemplos
+        run: |
+          for arquivo in examples/*.nox; do
+            python nox.py --verificar "$arquivo"
+          done
+      - name: Executar exemplos sem entrada interativa
+        run: |
+          python nox.py examples/ola_mundo.nox
+          python nox.py examples/recursos_02.nox
+          python nox.py examples/importar_modulo.nox
+          python nox.py examples/dicionarios_e_biblioteca.nox
