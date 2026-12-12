@@ -67,6 +67,7 @@ mostrar(tamanho(valores))
 
 - [Primeiros passos](docs/primeiros_passos.md)
 - [Especificação da linguagem](docs/especificacao.md)
+- [Política de versões](docs/versionamento.md)
 - [Referência de sintaxe](docs/sintaxe.md)
 - [Roteiro de desenvolvimento](ROADMAP.md)
 
