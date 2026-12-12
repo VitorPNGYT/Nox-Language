@@ -1,0 +1,19 @@
+# Primeiro programa escrito em Nox
+mostrar("Olá, mundo!")
+
+variavel nome = "Nox"
+variavel pontos = 3
+
+mostrar("Linguagem: " + nome)
+mostrar("Contagem regressiva:")
+
+enquanto pontos > 0
+    mostrar(pontos)
+    pontos = pontos - 1
+fim
+
+se pontos == 0
+    mostrar("Programa concluído!")
+senao
+    mostrar("Programa em andamento.")
+fim
