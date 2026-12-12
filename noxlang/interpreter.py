@@ -236,6 +236,9 @@ class Interpretador:
                 self.executar_comandos(funcao["corpo"])
             except RetornoNox as retorno:
                 return retorno.args[0] if retorno.args else None
+            except ErroNox as erro:
+                erro.adicionar_contexto(nome, linha)
+                raise
             return None
         finally:
             self.variaveis = anteriores
