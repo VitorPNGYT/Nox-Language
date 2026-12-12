@@ -2,7 +2,7 @@
 from __future__ import annotations
 from pathlib import Path
 from typing import Callable
-from .errors import ErroNox, RetornoNox
+from .errors import ErroNox, RetornoNox, InterromperNox, ContinuarNox
 from .lexer import analisar_tokens
 from .parser import Analisador
 
@@ -17,6 +17,7 @@ class Interpretador:
         self.profundidade = 0
         self.nomes_locais: set[str] = set()
         self.limite_chamadas = 100
+        self.nivel_laco = 0
         self.arquivo_atual: Path | None = None
         self.modulos_carregados: set[Path] = set()
         self.modulos_carregando: set[Path] = set()
@@ -222,9 +223,11 @@ class Interpretador:
             raise ErroNox(f"Linha {linha}: limite de chamadas de função atingido.")
         anteriores = self.variaveis
         nomes_anteriores = self.nomes_locais
+        lacos_anteriores = self.nivel_laco
         locais = dict(zip(parametros, argumentos))
         self.variaveis = {**anteriores, **locais}
         self.nomes_locais = set(parametros)
+        self.nivel_laco = 0
         self.profundidade += 1
         try:
             try:
@@ -235,6 +238,7 @@ class Interpretador:
         finally:
             self.variaveis = anteriores
             self.nomes_locais = nomes_anteriores
+            self.nivel_laco = lacos_anteriores
             self.profundidade -= 1
 
     def executar_comandos(self, comandos: list[dict]) -> None:
@@ -312,12 +316,54 @@ class Interpretador:
             elif tipo == "se":
                 condicao = self.booleano(self.avaliar(comando["condicao"]), linha)
                 self.executar_comandos(comando["entao"] if condicao else comando["senao"])
+            elif tipo == "para":
+                colecao = self.avaliar(comando["colecao"])
+                if isinstance(colecao, dict):
+                    itens = list(colecao.keys())
+                elif isinstance(colecao, (list, str)):
+                    itens = colecao
+                else:
+                    raise ErroNox(f"Linha {linha}: para exige uma lista, texto ou dicionário.")
+                nome = comando["nome"]
+                if self.profundidade > 0:
+                    self.nomes_locais.add(nome)
+                self.nivel_laco += 1
+                try:
+                    for indice, item in enumerate(itens):
+                        if indice >= self.limite_repeticoes:
+                            raise ErroNox(f"Linha {linha}: limite de repetições atingido.")
+                        self.variaveis[nome] = item
+                        try:
+                            self.executar_comandos(comando["corpo"])
+                        except ContinuarNox:
+                            continue
+                        except InterromperNox:
+                            break
+                finally:
+                    self.nivel_laco -= 1
+            elif tipo == "interromper":
+                if self.nivel_laco == 0:
+                    raise ErroNox(f"Linha {linha}: interromper só pode ser usado dentro de um laço.")
+                raise InterromperNox()
+            elif tipo == "continuar":
+                if self.nivel_laco == 0:
+                    raise ErroNox(f"Linha {linha}: continuar só pode ser usado dentro de um laço.")
+                raise ContinuarNox()
             elif tipo == "enquanto":
                 ciclos = 0
-                while self.booleano(self.avaliar(comando["condicao"]), linha):
-                    ciclos += 1
-                    if ciclos > self.limite_repeticoes:
-                        raise ErroNox(f"Linha {linha}: limite de repetições atingido.")
-                    self.executar_comandos(comando["corpo"])
+                self.nivel_laco += 1
+                try:
+                    while self.booleano(self.avaliar(comando["condicao"]), linha):
+                        ciclos += 1
+                        if ciclos > self.limite_repeticoes:
+                            raise ErroNox(f"Linha {linha}: limite de repetições atingido.")
+                        try:
+                            self.executar_comandos(comando["corpo"])
+                        except ContinuarNox:
+                            continue
+                        except InterromperNox:
+                            break
+                finally:
+                    self.nivel_laco -= 1
 
 
