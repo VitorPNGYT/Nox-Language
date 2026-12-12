@@ -202,3 +202,20 @@ fim
 ```
 
 Os laços `para` e `enquanto` compartilham o limite máximo de iterações por laço.
+
+## Depurador passo a passo
+
+Execute um arquivo em modo de depuração:
+
+```bash
+python nox.py --depurar programa.nox
+```
+
+Antes de cada instrução, o depurador mostra a linha e o tipo de comando. Controles disponíveis:
+
+- Enter: executar a próxima instrução.
+- `c`: continuar sem pausas.
+- `v`: mostrar as variáveis atuais.
+- `q`: encerrar a depuração.
+
+O depurador acompanha instruções, não cada operação interna de uma expressão.
