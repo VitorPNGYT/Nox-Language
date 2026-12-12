@@ -12,7 +12,7 @@ Este roteiro organiza a evolução da linguagem por etapas. Cada etapa deve incl
 - [x] Separar lexer, parser e interpretador em módulos.
 - [x] Importar arquivos Nox com caminhos relativos, cache e detecção de ciclos.
 - [x] Definir escopo local e global de variáveis.
-- [ ] Melhorar mensagens de erro e rastreamento de chamadas.
+- [x] Melhorar mensagens de erro e adicionar rastreamento de chamadas.
 
 ## 0.4.0 — Ferramentas da linguagem
 - [x] Depurador básico com execução passo a passo e inspeção de variáveis.
