@@ -1,4 +1,4 @@
-# Sintaxe da Nox 0.2.0
+# Sintaxe da Nox 0.3.0-dev
 
 A Nox é interpretada e usa palavras-chave em português. Cada instrução termina no fim da linha; blocos terminam com `fim`.
 
@@ -223,3 +223,53 @@ O depurador acompanha instruções, não cada operação interna de uma express�
 ## Rastreamento de chamadas
 
 Quando um erro acontece dentro de uma função, a mensagem inclui o caminho das chamadas que levaram ao erro, com o nome das funções e as linhas de chamada. Isso ajuda a localizar a origem de falhas em programas com várias funções.
+
+## Classes e objetos
+
+Classes definem modelos para criar objetos. Os métodos são declarados com `funcao` dentro do bloco da classe. Todo método recebe `self` como primeiro parâmetro. O método opcional `iniciar` é chamado automaticamente ao criar um objeto.
+
+```nox
+classe Jogador
+    funcao iniciar(self, nome, vida)
+        self.nome = nome
+        self.vida = vida
+    fim
+
+    funcao receber_dano(self, dano)
+        self.vida = self.vida - dano
+        retornar self.vida
+    fim
+fim
+
+variavel sonic = Jogador("Sonic", 100)
+mostrar(sonic.nome)
+mostrar(sonic.receber_dano(25))
+sonic.vida = 50
+mostrar(sonic.vida)
+```
+
+- Cada chamada de classe cria uma instância independente.
+- Atributos são criados por atribuição, como `self.nome = nome`.
+- Métodos são chamados com ponto, como `sonic.receber_dano(10)`.
+- `tipo(objeto)` devolve `"objeto"`.
+- O método `iniciar` pode ser omitido se o objeto não precisar de inicialização.
+- Classes só podem ser declaradas no escopo global.
+- Todo método precisa declarar `self` como primeiro parâmetro.
+- Herança, métodos estáticos, propriedades e encapsulamento ainda não fazem parte da linguagem.
+- Métodos e atributos não podem compartilhar o mesmo nome.
+
+## Limites configuráveis pela API Python
+
+Os limites padrão são 10.000 repetições por laço e 100 chamadas de função aninhadas. Ao integrar o interpretador em outro programa Python, eles podem ser ajustados:
+
+```python
+from noxlang import executar
+
+executar(
+    "mostrar(42)",
+    limite_repeticoes=5000,
+    limite_chamadas=50,
+)
+```
+
+Os dois valores precisam ser inteiros positivos.
