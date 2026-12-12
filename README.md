@@ -2,11 +2,16 @@
 
 **Nox** é uma linguagem de programação interpretada, com sintaxe em português e interpretador escrito em Python.
 
-> Estado: versão de desenvolvimento **0.2.0**.
+> Estado: versão de desenvolvimento **0.3.0-dev**.
 
 ## Executar
 
-Requer Python 3.10 ou superior. Não há dependências externas.
+Requer Python 3.10 ou superior. O núcleo não usa dependências externas. Para instalar o comando `nox` no ambiente Python:
+
+```bash
+python -m pip install .
+nox --versao
+```
 
 ```bash
 python nox.py examples/ola_mundo.nox
