@@ -2,6 +2,13 @@
 
 As mudanças relevantes do projeto são registradas neste arquivo.
 
+## Em desenvolvimento após 0.2.0
+
+### Adicionado
+- Importação de módulos Nox por caminhos relativos, com cache por execução e detecção de ciclos.
+- Verificação sintática sem executar o programa (`--verificar`).
+- Testes para importação de módulos e verificação de sintaxe.
+
 ## [0.2.0] - 2026-12-12
 
 ### Adicionado
