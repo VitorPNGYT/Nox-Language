@@ -1,0 +1,14 @@
+# Exemplo dos recursos introduzidos na Nox 0.2.0
+
+funcao dobro(numero)
+    retornar numero * 2
+fim
+
+variavel numeros = [2, 4, 6]
+adicionar(numeros, dobro(5))
+
+variavel indice = 0
+enquanto indice < tamanho(numeros)
+    mostrar(numeros[indice])
+    indice = indice + 1
+fim
