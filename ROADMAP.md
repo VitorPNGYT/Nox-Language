@@ -23,8 +23,8 @@ Este roteiro organiza a evolução da linguagem por etapas. Cada etapa deve incl
 ## 0.5.0 — Recursos avançados
 - [x] Dicionários/estruturas de chave e valor.
 - [x] Laço `para` e controle de fluxo com `interromper` e `continuar`.
-- [ ] Classes e objetos, após estabilizar funções e tipos.
-- [ ] Melhorias de desempenho e limites configuráveis.
+- [x] Classes e objetos com atributos, métodos e construtor `iniciar`.
+- [x] Melhorias iniciais de desempenho e limites configuráveis pela API.
 
 ## 1.0.0 — Primeira versão estável
 - [x] Especificação inicial da linguagem documentada (ainda sujeita a mudanças até 1.0).
