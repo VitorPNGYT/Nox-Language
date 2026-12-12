@@ -42,8 +42,9 @@ class Interpretador:
             return self.variaveis[nome]
         if tipo == "indice":
             lista = self.avaliar(no["lista"])
-            indice = self.indice(self.avaliar(no["indice"]), linha)
+            indice = self.avaliar(no["indice"])
             if isinstance(lista, list):
+                indice = self.indice(indice, linha)
                 try:
                     return lista[indice]
                 except IndexError:
@@ -231,7 +232,7 @@ class Interpretador:
                     self.variaveis[nome][indice] = valor
             elif tipo == "funcao":
                 nome = comando["nome"]
-                if nome in self.funcoes or nome in ("mostrar", "ler", "tamanho", "adicionar"):
+                if nome in self.funcoes or nome in ("mostrar", "ler", "tamanho", "adicionar", "chaves", "valores", "contem"):
                     raise ErroNox(f"Linha {linha}: função '{nome}' já existe ou é reservada.")
                 self.funcoes[nome] = comando
             elif tipo == "expressao":
