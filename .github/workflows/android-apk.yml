@@ -38,6 +38,19 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel cython==0.29.36
           python -m pip install buildozer
 
+      - name: Prepare stable Android SDK packages
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK/cmdline-tools" "$SDK/tools/bin"
+          curl -L --fail -o /tmp/android-cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          mkdir -p /tmp/android-cmdline-tools
+          unzip -q /tmp/android-cmdline-tools.zip -d /tmp/android-cmdline-tools
+          rm -rf "$SDK/cmdline-tools/latest"
+          mv /tmp/android-cmdline-tools/cmdline-tools "$SDK/cmdline-tools/latest"
+          ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
       - name: Include Nox interpreter
         run: cp -r noxlang android_app/noxlang
 
