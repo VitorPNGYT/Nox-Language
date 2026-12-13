@@ -8,14 +8,14 @@ version = 0.1.0
 orientation = portrait
 fullscreen = 0
 requirements = python3,kivy
-android.api = 35
+android.api = 33
 android.minapi = 23
-android.ndk = 28b
+android.ndk = 25b
 android.skip_update = True
 android.archs = arm64-v8a
 android.accept_sdk_license = True
 android.permissions =
-p4a.branch = develop
+p4a.branch = v2024.01.21
 
 [buildozer]
 log_level = 2
